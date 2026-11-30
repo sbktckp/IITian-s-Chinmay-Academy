@@ -1,0 +1,48 @@
+export const site = {
+  name: "IITian's Chinmay Academy",
+  tagline: "Excellence in Education",
+  founded: 2017,
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.iitianschinmayacademy.in",
+  description:
+    "IITian's Chinmay Academy offers JEE Main, JEE Advanced, NEET, BITSAT and Olympiad coaching in Vadodara with experienced faculty, regular tests and personalized guidance.",
+  phone: "+918849189845",
+  phoneDisplay: "+91 88491 89845",
+  phoneAlt: "+917227802444",
+  phoneAltDisplay: "+91 72278 02444",
+  email: "asitgodbole@gmail.com",
+  addressShort: "SF-9 & 10, Shivalay 2, Vasna Rd, Tandalja, Vadodara – 390007",
+  address:
+    "SF-9 & 10, Shivalay 2, Vasna Rd, above Kheteshwar, opposite HP petrol pump, Ashwamegh Nagar, Tandalja, Vadodara, Gujarat 390007",
+  locality: "Vasna Road",
+  maps: {
+    topbar: "https://maps.app.goo.gl/zzcNYPC3EBMPBHsj8",
+    footer: "https://maps.app.goo.gl/bwLXLqYeSKrNx5iQ6",
+    contact: "https://maps.app.goo.gl/QCX8LamQiFbAer9J8",
+    embed:
+      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3691.5645653778297!2d73.1512974!3d22.294478500000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395fc627466c6f6f%3A0x14618268b3ad7ac0!2sIITians%20Chinmay%20Academy%20%E2%80%93%20IIT%20JEE%20Coaching%20in%20Vadodara!5e0!3m2!1sen!2sin!4v1772173229214!5m2!1sen!2sin",
+  },
+  social: {
+    instagram: "https://www.instagram.com/iitians.chinmay.academy/",
+    facebook: "https://www.facebook.com/p/IITians-Chinmay-Academy-100083395326058/",
+    youtube: "https://youtube.com/@iitianschinmayacademy9559",
+  },
+} as const;
+
+export function whatsappUrl(message?: string) {
+  const base = `https://wa.me/${site.phone.replace("+", "")}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+export const courseLinks = [
+  { href: "/jee-coaching-in-vadodara", label: "JEE Main & Advanced", note: "IITs, NITs and IIITs" },
+  { href: "/neet-coaching-in-vadodara", label: "NEET (Medical)", note: "MBBS, BDS and more" },
+  { href: "/foundation-classes-in-vadodara", label: "Foundation Courses", note: "Class 11 & 12 Science" },
+];
+
+export const navLinks = [
+  { href: "/about-us", label: "About" },
+  { href: "/courses", label: "Video Courses" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/blog", label: "Blog" },
+  { href: "/videos", label: "Videos" },
+];

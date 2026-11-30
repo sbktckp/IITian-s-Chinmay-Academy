@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets and local data
+.env
+.env*.local
+.data/
+
+.vercel
+*.log
+
+# files retired during clean-up, kept locally for reference
+_archive/

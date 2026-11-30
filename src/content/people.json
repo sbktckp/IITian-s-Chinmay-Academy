@@ -1,0 +1,68 @@
+{
+  "stars": [
+    {
+      "img": "/media/results/soham.webp",
+      "name": "Soham Wad",
+      "percent": "AIR 3023",
+      "standard": "JEE Advanced",
+      "text": "IITian's Chinmay Academy provided me expert IIT-JEE guidance with strong conceptual clarity. The personalized mentorship and regular problem-solving sessions helped me secure AIR 3023 in JEE Advanced.",
+      "avatar": "/media/results/avatars/soham.webp"
+    },
+    {
+      "img": "/media/results/shaila.webp",
+      "name": "Shailaja",
+      "percent": "99.82 Percentile",
+      "standard": "JEE Mains",
+      "text": "The faculty at IITian's Chinmay Academy are highly experienced IITian's . Their structured JEE Main preparation strategy and doubt-clearing sessions helped me achieve 99.82 percentile.",
+      "avatar": "/media/results/avatars/shaila.webp"
+    },
+    {
+      "img": "/media/results/maithili.webp",
+      "name": "Maithili",
+      "percent": "91 Percent",
+      "standard": "10th Standard",
+      "text": "IITian's Chinmay Academy helped me build a strong foundation in Maths and Science from an early stage. Their concept-based teaching boosted my confidence and academic performance.",
+      "avatar": "/media/results/avatars/maithili.webp"
+    },
+    {
+      "img": "/media/results/veera.webp",
+      "name": "Veera Thipse",
+      "percent": "92 Percent",
+      "standard": "Maths & Science",
+      "text": "With guidance from IITian mentors at Chinmay Academy, I improved my problem-solving skills significantly. The focused attention and disciplined study plan helped me score 92 percent.",
+      "avatar": "/media/results/avatars/veera.webp"
+    }
+  ],
+  "teachers": [
+    {
+      "img": "/media/people/asit.webp",
+      "name": "Asit Sir",
+      "subject": "MATHS, PHYSICS",
+      "desc": "Mathematics and Physics build strong logical thinking and problem-solving abilities in students. Mathematics strengthens concepts in algebra, geometry, calculus, and reasoning, while Physics develops understanding of motion, force, energy, and real-world scientific principles. A strong foundation in these subjects is essential for board exams and competitive exams like JEE and other entrance tests."
+    },
+    {
+      "img": "/media/people/amrita.webp",
+      "name": "Amrita Mam",
+      "subject": "BIOLOGY, CHEMISTRY, MATHS",
+      "desc": "These subjects together build a strong base for medical and engineering entrance exams. Biology explains living systems and human health, Chemistry focuses on reactions and molecular behavior, while Mathematics strengthens analytical skills. A balanced approach ensures better understanding and high performance in exams."
+    },
+    {
+      "img": "/media/people/dhruv.webp",
+      "name": "Dhruv Sir",
+      "subject": "CHEMISTRY",
+      "desc": "Chemistry helps students understand the composition, structure, and reactions of matter. The subject builds strong foundations in physical, organic, and inorganic chemistry, which are essential for board exams as well as competitive exams like NEET and IIT-JEE. Regular practice of numericals, equations, and mechanisms improves analytical and problem-solving skills."
+    },
+    {
+      "img": "/media/people/ashish.webp",
+      "name": "Ashish Sir",
+      "subject": "MATHS",
+      "desc": "Mathematics develops logical thinking and problem-solving ability. Topics like algebra, calculus, trigonometry, and coordinate geometry are crucial for academic excellence and competitive examinations. Consistent practice and conceptual clarity help students improve speed, accuracy, and confidence."
+    },
+    {
+      "img": "/media/people/chirag.webp",
+      "name": "Chirag Sir",
+      "subject": "CHEMISTRY",
+      "desc": "I have 12 years experience in chemistry of 11th, 12th and competitive exams. I teach cbse, gseb,icse boards.Chemistry builds a strong foundation for competitive exams by focusing on concepts like chemical reactions, bonding, thermodynamics, and molecular structure. It helps students understand how substances interact and transform in real-world applications."
+    }
+  ]
+}
