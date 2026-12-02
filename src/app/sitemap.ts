@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
 import { posts } from "@/lib/blog";
+import { getCourses } from "@/lib/courses";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     "",
     "/about-us",
@@ -15,8 +18,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/videos",
     "/contact",
   ];
+  const courses = (await getCourses().catch(() => [])).filter((c) => !c.isSample);
   return [
     ...pages.map((p) => ({ url: `${site.url}${p}` })),
+    ...courses.map((c) => ({ url: `${site.url}/courses/${c.slug}` })),
     ...posts.map((p) => ({
       url: `${site.url}/blog/${p.slug}`,
       lastModified: new Date(`${p.date} UTC`),

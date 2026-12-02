@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyButton } from "@/components/store/buy-button";
+import { JsonLd } from "@/components/ui/json-ld";
 import { PageHero } from "@/components/ui/section";
+import { site } from "@/content/site";
 import { getUser } from "@/lib/auth";
 import { getCourse, getEnrolledCourseIds } from "@/lib/courses";
 import { rupees } from "@/lib/format";
@@ -30,6 +32,28 @@ export default async function CoursePage({ params }: Props) {
 
   return (
     <>
+      {!course.isSample && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Course",
+            name: course.title,
+            description: course.description || course.subtitle,
+            url: `${site.url}/courses/${course.slug}`,
+            image: `${site.url}${course.thumbnail}`,
+            inLanguage: "en-IN",
+            provider: { "@type": "EducationalOrganization", name: site.name, url: site.url },
+            offers: {
+              "@type": "Offer",
+              price: (course.pricePaise / 100).toFixed(2),
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
+              url: `${site.url}/courses/${course.slug}`,
+            },
+            hasCourseInstance: { "@type": "CourseInstance", courseMode: "online" },
+          }}
+        />
+      )}
       <PageHero
         title={course.title}
         intro={course.subtitle}

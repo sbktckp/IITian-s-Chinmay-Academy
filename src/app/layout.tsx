@@ -30,12 +30,21 @@ export const metadata: Metadata = {
 const organisation = {
   "@context": "https://schema.org",
   "@type": "EducationalOrganization",
+  "@id": `${site.url}/#organization`,
   name: site.name,
+  alternateName: "IITians Chinmay Academy",
   url: site.url,
   logo: `${site.url}/media/brand/logo.png`,
+  image: `${site.url}/media/photos/doubt-solving.webp`,
   description: site.description,
   foundingDate: String(site.founded),
   telephone: site.phone,
+  email: site.email,
+  slogan: site.tagline,
+  areaServed: { "@type": "City", name: "Vadodara" },
+  hasMap: site.maps.contact,
+  geo: { "@type": "GeoCoordinates", latitude: 22.2944785, longitude: 73.1512974 },
+  knowsAbout: ["IIT-JEE coaching", "NEET coaching", "BITSAT preparation", "Olympiad preparation", "Class 6 to 12 foundation courses"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "SF-9 & 10, Shivalay 2, Vasna Rd, Tandalja",
@@ -45,6 +54,16 @@ const organisation = {
     addressCountry: "IN",
   },
   sameAs: Object.values(site.social),
+};
+
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  name: site.name,
+  url: site.url,
+  inLanguage: "en-IN",
+  publisher: { "@id": `${site.url}/#organization` },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -65,6 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <FloatingActions />
         </MotionProvider>
         <JsonLd data={organisation} />
+        <JsonLd data={website} />
         <Analytics />
       </body>
     </html>

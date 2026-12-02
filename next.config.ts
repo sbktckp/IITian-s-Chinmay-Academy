@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
       { source: "/iit-jee", destination: "/jee-coaching-in-vadodara", permanent: true },
       { source: "/neet", destination: "/neet-coaching-in-vadodara", permanent: true },
       { source: "/FoundationHero", destination: "/foundation-classes-in-vadodara", permanent: true },
-      ...MISSING_BLOG_SLUGS.map((slug) => ({ source: `/blog/${slug}`, destination: "/blog", permanent: false })),
+      ...MISSING_BLOG_SLUGS.map((slug) => ({ source: `/blog/${slug}`, destination: "/blog", permanent: true })),
     ];
   },
   async headers() {

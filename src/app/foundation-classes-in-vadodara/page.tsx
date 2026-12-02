@@ -1,6 +1,7 @@
 import { BookOpen, CircleHelp, Layers, Map, NotebookPen, Target, TrendingUp, Waypoints } from "lucide-react";
 import type { Metadata } from "next";
 import { CallBox, FeatureCards, Photo, ProgrammeHero, Split, Steps } from "@/components/course-page/blocks";
+import { BreadcrumbJsonLd } from "@/components/ui/json-ld";
 import { SectionHeading } from "@/components/ui/section";
 import { photos } from "@/content/photos";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function FoundationPage() {
   return (
     <>
+      <BreadcrumbJsonLd trail={[{ name: "Foundation Classes in Vadodara" }]} />
       <ProgrammeHero
         tag="Strong concepts · Class 11 & 12 Science"
         title="Class 11 & 12 Science Foundation"

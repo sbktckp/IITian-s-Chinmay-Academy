@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PhotoFrame } from "@/components/motion/media";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
+import { BreadcrumbJsonLd } from "@/components/ui/json-ld";
 import type { Photo } from "@/content/photos";
 
 export function SectionHeading({
@@ -51,6 +52,7 @@ export function PageHero({
   return (
     <section className="bg-paper pt-32 sm:pt-44">
       <div className="container-x">
+        {crumbs.length > 0 && <BreadcrumbJsonLd trail={crumbs.map((c) => ({ name: c.label, href: c.href }))} />}
         <nav aria-label="Breadcrumb" className="animate-enter">
           <ol className="flex flex-wrap items-center gap-2.5 text-[12px] font-semibold tracking-[0.18em] text-muted uppercase">
             <li>

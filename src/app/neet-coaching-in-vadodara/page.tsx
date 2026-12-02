@@ -1,6 +1,7 @@
 import { Atom, Dna, FlaskConical, GraduationCap, MessageCircleQuestion, PresentationIcon, Target, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { CallBox, CheckList, FeatureCards, Photo, ProgrammeHero, Split } from "@/components/course-page/blocks";
+import { BreadcrumbJsonLd } from "@/components/ui/json-ld";
 import { SectionHeading } from "@/components/ui/section";
 import { photos } from "@/content/photos";
 
@@ -26,6 +27,7 @@ const syllabus = [
 export default function NeetPage() {
   return (
     <>
+      <BreadcrumbJsonLd trail={[{ name: "NEET Coaching in Vadodara" }]} />
       <ProgrammeHero
         tag="Trusted IITian guidance in Vadodara"
         title="Home Tuition for NEET & IIT-JEE in Vadodara"

@@ -1,6 +1,7 @@
 import { Atom, Compass, FlaskConical, GraduationCap, HeartHandshake, Sigma, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { CallBox, CheckList, FeatureCards, Photo, ProgrammeHero, Split, Steps } from "@/components/course-page/blocks";
+import { BreadcrumbJsonLd } from "@/components/ui/json-ld";
 import { SectionHeading } from "@/components/ui/section";
 import { photos } from "@/content/photos";
 
@@ -37,6 +38,7 @@ const stages = [
 export default function JeePage() {
   return (
     <>
+      <BreadcrumbJsonLd trail={[{ name: "JEE Coaching in Vadodara" }]} />
       <ProgrammeHero
         tag="Guided by IITians · Results driven"
         title="IITian’s Home Tuition for JEE"
