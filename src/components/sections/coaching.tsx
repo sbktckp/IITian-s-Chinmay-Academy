@@ -2,14 +2,15 @@ import { ArrowRight, Check, Phone, PlayCircle, Users, UserRound } from "lucide-r
 import Image from "next/image";
 import Link from "next/link";
 import { BookingForm } from "@/components/forms/booking-form";
-import { Scribble } from "@/components/motion/extras";
-import { PhotoFrame } from "@/components/motion/media";
+import { HeroVideo } from "@/components/home/hero-video";
+import { Counter, Scribble } from "@/components/motion/extras";
+import { Magnetic, ScrollLine, Spotlight, Tilt } from "@/components/motion/interactive";
+import { VelocityMarquee } from "@/components/motion/velocity-marquee";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { SectionHeading } from "@/components/ui/section";
 import people from "@/content/people.json";
-import { photos } from "@/content/photos";
 import { bookingHref, bookingLabel, courseLinks, site, whatsappUrl } from "@/content/site";
 
 const bookingMessage = "Hello! I'd like to book a free one-on-one session. Please share available slots.";
@@ -18,10 +19,12 @@ const bookingMessage = "Hello! I'd like to book a free one-on-one session. Pleas
 export function BookingCtas({ light = false, href = bookingHref }: { light?: boolean; href?: string }) {
   return (
     <div className="flex flex-wrap gap-3">
-      <Link href={href} className="btn-primary min-h-14 px-8 text-base">
-        {bookingLabel}
-        <ArrowRight className="size-4" aria-hidden />
-      </Link>
+      <Magnetic>
+        <Link href={href} className="btn-primary min-h-14 px-8 text-base shadow-[0_12px_30px_-10px_var(--color-flame-500)]">
+          {bookingLabel}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </Magnetic>
       <a href={whatsappUrl(bookingMessage)} target="_blank" rel="noopener noreferrer" className={`${light ? "btn-ghost-light" : "btn-outline"} min-h-14`}>
         <WhatsAppIcon />
         WhatsApp us
@@ -30,10 +33,15 @@ export function BookingCtas({ light = false, href = bookingHref }: { light?: boo
   );
 }
 
-const proof = [
-  { value: "IIT KGP", label: "Founder is an IIT Kharagpur alumnus" },
-  { value: `${new Date().getFullYear() - site.founded}+ yrs`, label: `Coaching in Vadodara since ${site.founded}` },
-  ...people.stars.slice(0, 2).map((s) => ({ value: s.percent.replace(" Percentile", " %ile"), label: `${s.name}, ${s.standard}` })),
+/** Numbers count up as they scroll in; the final value is always in the HTML. */
+const proof: { pre?: string; num?: string; text?: string; post?: string; label: string }[] = [
+  { text: "IIT KGP", label: "Founder is an IIT Kharagpur alumnus" },
+  { num: String(new Date().getFullYear() - site.founded), post: "+ yrs", label: `Coaching in Vadodara since ${site.founded}` },
+  ...people.stars.slice(0, 2).map((s) => {
+    const num = s.percent.match(/[d.]+/)?.[0] ?? "";
+    const rank = s.percent.startsWith("AIR");
+    return { pre: rank ? "AIR " : "", num, post: rank ? "" : s.percent.includes("Percentile") ? " %ile" : "%", label: `${s.name}, ${s.standard}` };
+  }),
 ];
 
 export function CoachingHero({ onPage = false }: { onPage?: boolean }) {
@@ -65,8 +73,10 @@ export function CoachingHero({ onPage = false }: { onPage?: boolean }) {
           </a>
         </div>
         <div className="relative animate-enter [animation-delay:300ms]">
-          <PhotoFrame photo={photos.personal} className="aspect-[4/5] shadow-lift" sizes="(min-width:1024px) 40vw, 100vw" />
-          <div className="absolute -bottom-6 -left-4 flex items-center gap-3 rounded-2xl bg-ivory p-3 pr-5 shadow-lift sm:-left-8">
+          <Tilt>
+            <HeroVideo />
+          </Tilt>
+          <div className="absolute -bottom-6 -left-4 flex animate-[float_6s_ease-in-out_infinite] items-center gap-3 rounded-2xl bg-ivory p-3 pr-5 shadow-lift sm:-left-8">
             <Image src="/media/people/asit.webp" alt="" width={56} height={56} className="size-14 rounded-full object-cover" />
             <p className="text-sm leading-snug">
               <span className="block font-semibold text-ink">Asit Godbole</span>
@@ -79,11 +89,25 @@ export function CoachingHero({ onPage = false }: { onPage?: boolean }) {
         <ul className="mt-20 grid grid-cols-2 gap-y-8 border-t border-ink/15 pt-8 lg:grid-cols-4">
           {proof.map((p) => (
             <li key={p.label} className="pr-4">
-              <span className="block font-display text-3xl font-semibold tracking-tight text-brand-700 sm:text-4xl">{p.value}</span>
+              <span className="block font-display text-3xl font-semibold tracking-tight text-brand-700 sm:text-4xl">
+                {p.text ?? (
+                  <>
+                    {p.pre}
+                    <Counter value={p.num!} />
+                    {p.post}
+                  </>
+                )}
+              </span>
               <span className="mt-1 block text-sm text-muted">{p.label}</span>
             </li>
           ))}
         </ul>
+      </div>
+      <div className="mt-16 -rotate-1 bg-ink py-5 text-ivory sm:py-6">
+        <VelocityMarquee
+          words={["One-on-one mentoring", "Limited seats", "JEE Main & Advanced", "NEET", "Boards", "Olympiads", "Every doubt answered"]}
+          className="font-display text-3xl font-semibold tracking-tight sm:text-5xl"
+        />
       </div>
     </section>
   );
@@ -110,7 +134,8 @@ export function Formats() {
       <div className="container-x">
         <SectionHeading eyebrow="Two ways to learn" title="Personal attention, either way." intro="Choose one-on-one coaching, or a small batch where seats are kept deliberately limited." />
         <div className="mt-16 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-          <Reveal className="relative flex flex-col overflow-hidden rounded-[2rem] bg-ink p-8 text-ivory sm:p-12">
+          <Reveal className="h-full">
+          <Spotlight className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-ink p-8 text-ivory transition duration-500 hover:-translate-y-1 hover:shadow-lift sm:p-12">
             <span className="absolute top-8 right-8 rounded-full bg-sun-400 px-3 py-1 text-[11px] font-bold tracking-wider text-ink uppercase">Our speciality</span>
             <UserRound className="size-10 text-sun-400" aria-hidden />
             <h3 className="mt-6 text-4xl font-semibold sm:text-5xl">One-on-one coaching</h3>
@@ -129,8 +154,10 @@ export function Formats() {
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
+          </Spotlight>
           </Reveal>
-          <Reveal delay={0.1} className="flex flex-col rounded-[2rem] border border-line bg-paper p-8 sm:p-12">
+          <Reveal delay={0.1} className="h-full">
+          <Spotlight color="rgb(30 53 173 / 0.1)" className="flex h-full flex-col rounded-[2rem] border border-line bg-paper p-8 transition duration-500 hover:-translate-y-1 hover:shadow-lift sm:p-12">
             <Users className="size-10 text-brand-700" aria-hidden />
             <h3 className="mt-6 text-4xl font-semibold sm:text-5xl">Small batches</h3>
             <p className="mt-3 text-lg leading-8 text-muted">Classroom energy without getting lost in a crowd.</p>
@@ -153,6 +180,7 @@ export function Formats() {
                 Ask about batch seats
               </a>
             </div>
+          </Spotlight>
           </Reveal>
         </div>
         <Reveal className="mt-6 flex flex-col items-start justify-between gap-5 rounded-[2rem] border border-line p-6 sm:flex-row sm:items-center sm:p-8">
@@ -184,10 +212,11 @@ export function HowItWorks() {
     <section className="section bg-ink text-ivory">
       <div className="container-x">
         <SectionHeading light eyebrow="How it works" title="Three steps to your first class." />
-        <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
+        <ScrollLine className="mt-16 hidden md:block" />
+        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map(([title, text], i) => (
-            <Reveal as="li" key={title} delay={i * 0.1} className="border-t border-white/20 pt-8">
-              <span className="font-display text-6xl font-semibold text-transparent [-webkit-text-stroke:1.5px_var(--color-sun-400)]">{i + 1}</span>
+            <Reveal as="li" key={title} delay={i * 0.15} className="group border-t border-white/20 pt-8 md:border-t-0 md:pt-0">
+              <span className="font-display text-6xl font-semibold text-transparent transition-colors duration-500 [-webkit-text-stroke:1.5px_var(--color-sun-400)] group-hover:text-sun-400">{i + 1}</span>
               <h3 className="mt-5 text-2xl font-semibold sm:text-3xl">{title}</h3>
               <p className="mt-3 text-[16px] leading-7 text-white/65">{text}</p>
             </Reveal>
