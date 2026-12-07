@@ -1,145 +1,136 @@
 "use client";
 
-import { Play, X } from "lucide-react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { Volume2, VolumeX } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ease } from "@/components/motion/reveal";
 import { documentary } from "@/content/media";
 import { photos } from "@/content/photos";
 
 const id = documentary.id;
-// Muted, looping, no controls: a moving backdrop, not a player.
-const backdrop = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1&vq=hd1080`;
 
 /**
- * The academy documentary playing silently behind a photo that fades away once the
- * video has started, so visitors never see YouTube's loading screen. "Watch the film"
- * opens it with sound.
+ * The academy documentary filling the hero behind the text: muted, looping, no player
+ * controls. A photo covers it until the video has started, and a small button turns the
+ * sound on and off. Browsers only allow autoplay without sound, so it always starts muted.
  */
-export function HeroVideo() {
+export function HeroBackdrop() {
   const reduced = useReducedMotion();
-  const [load, setLoad] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const player = useRef<HTMLIFrameElement>(null);
+  const [src, setSrc] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [open, setOpen] = useState(false);
-  const frame = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
+  const [muted, setMuted] = useState(true);
+  const [scale, setScale] = useState(1);
 
-  // Scale the full-HD player so it covers the frame at any size.
+  // YouTube picks the stream quality from the player's real size, so the player is laid
+  // out at full HD and scaled to cover the hero (a little extra hides its title bar).
   useEffect(() => {
-    const el = frame.current;
+    const el = box.current;
     if (!el) return;
-    const fit = () => setScale(Math.max(el.clientWidth / 1920, el.clientHeight / 1080) * 1.15);
+    const fit = () => setScale(Math.max(el.clientWidth / 1920, el.clientHeight / 1080) * 1.12);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  // Wait until the page itself is ready, so the video never slows the first paint.
+  // Start the video only once the page itself has loaded, so it never slows the first paint.
   useEffect(() => {
     if (reduced) return;
-    const start = () => setLoad(true);
+    const start = () =>
+      setSrc(
+        `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1&vq=hd1080&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,
+      );
     if (document.readyState === "complete") {
-      const t = setTimeout(start, 600);
+      const t = setTimeout(start, 400);
       return () => clearTimeout(t);
     }
     window.addEventListener("load", start, { once: true });
     return () => window.removeEventListener("load", start);
   }, [reduced]);
 
+  const send = (func: string, args: unknown[] = []) =>
+    player.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+
+  // If a browser refuses to play with sound and pauses instead, go back to muted playback.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    if (muted) return;
+    const onMessage = (e: MessageEvent) => {
+      if (!String(e.origin).includes("youtube")) return;
+      try {
+        const data = JSON.parse(e.data);
+        if (data?.info?.playerState === 2) {
+          send("mute");
+          send("playVideo");
+          setMuted(true);
+        }
+      } catch {}
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [muted]);
+
+  const toggleSound = () => {
+    if (muted) {
+      send("unMute");
+      send("setVolume", [100]);
+      send("playVideo");
+    } else {
+      send("mute");
+    }
+    setMuted(!muted);
+  };
 
   return (
     <>
-      <div ref={frame} className="group relative aspect-video overflow-hidden rounded-[1.75rem] bg-navy-950 shadow-lift lg:aspect-[4/5]">
-        {load && (
+      <div ref={box} aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-navy-950">
+        {src && (
           <iframe
-            src={backdrop}
+            ref={player}
+            src={src}
             title=""
-            aria-hidden
             tabIndex={-1}
             allow="autoplay; encrypted-media"
             width={1920}
             height={1080}
-            // YouTube picks the stream quality from the player's real size, so the player is
-            // laid out at full HD and scaled down to cover the frame (a little extra hides its title bar).
-            className="pointer-events-none absolute top-1/2 left-1/2 max-w-none origin-center"
+            className="pointer-events-none absolute top-1/2 left-1/2 max-w-none"
             style={{ width: 1920, height: 1080, transform: `translate(-50%, -50%) scale(${scale})` }}
-            onLoad={() => setTimeout(() => setReady(true), 3500)}
+            onLoad={() => {
+              // Ask the player to report its state, so a refused unmute can be undone.
+              player.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "hero" }), "*");
+              setTimeout(() => setReady(true), 3500);
+            }}
           />
         )}
         <Image
           src={photos.doubtSolving.src}
           alt=""
           fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="(min-width:1024px) 42vw, 100vw"
+          priority
+          sizes="100vw"
           className={`object-cover transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}
           style={{ objectPosition: photos.doubtSolving.position }}
         />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy-950/80 via-navy-950/10 to-transparent" />
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="absolute right-5 bottom-5 flex cursor-pointer items-center gap-3 rounded-full bg-ivory/95 py-2 pr-5 pl-2 text-sm font-semibold text-ink shadow-lift backdrop-blur transition hover:scale-[1.03] sm:right-7 sm:bottom-7"
-        >
-          <span className="relative grid size-10 place-items-center rounded-full bg-flame-500 text-white">
-            <span className="absolute inset-0 animate-ping rounded-full bg-flame-500/50" aria-hidden />
-            <Play className="relative size-4 fill-current" aria-hidden />
-          </span>
-          Watch our film
-        </button>
-        <p className="hand pointer-events-none absolute top-5 right-6 -rotate-3 text-2xl text-white drop-shadow sm:text-3xl">a class apart</p>
-        {/* Keeps YouTube's own overlay from catching the eye while it starts. */}
-        <div className="pointer-events-none absolute inset-0 bg-navy-950/10" />
+        {/* Tint so the white text always reads, strongest behind the words. */}
+        <div className="absolute inset-0 bg-navy-950/45" />
+        <div className="absolute inset-0 bg-linear-to-r from-navy-950/85 via-navy-950/45 to-transparent" />
+        {/* On phones the words sit at the bottom, so the tint is deepest there. */}
+        <div className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-navy-950/90 via-navy-950/50 to-transparent sm:h-1/3 sm:from-navy-950/80 sm:via-transparent" />
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <m.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={documentary.title}
-            className="fixed inset-0 z-[60] grid place-items-center bg-navy-950/90 p-4 backdrop-blur-md"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setOpen(false)}
-          >
-            <m.div
-              className="relative aspect-video w-full max-w-5xl overflow-hidden rounded-2xl bg-black shadow-lift"
-              initial={{ scale: 0.92, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ duration: 0.5, ease }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <iframe
-                className="absolute inset-0 size-full"
-                src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-                title={documentary.title}
-                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                allowFullScreen
-              />
-            </m.div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="absolute top-5 right-5 grid size-12 cursor-pointer place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
-              aria-label="Close video"
-            >
-              <X className="size-5" aria-hidden />
-            </button>
-          </m.div>
-        )}
-      </AnimatePresence>
+      {ready && (
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-pressed={!muted}
+          // Top right on phones (the bottom has the action bar), bottom left on larger screens.
+          className="absolute top-24 right-4 z-10 grid size-11 animate-enter cursor-pointer place-items-center rounded-full border border-white/25 bg-navy-950/40 sm:top-auto sm:right-auto sm:bottom-8 sm:left-8 sm:flex sm:size-auto sm:gap-2 sm:py-2.5 sm:pr-4 sm:pl-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-ink"
+        >
+          {muted ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
+          <span className="sr-only sm:not-sr-only">{muted ? "Sound on" : "Sound off"}</span>
+        </button>
+      )}
     </>
   );
 }

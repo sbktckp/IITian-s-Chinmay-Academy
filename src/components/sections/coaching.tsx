@@ -2,9 +2,9 @@ import { ArrowRight, Check, Phone, PlayCircle, Users, UserRound } from "lucide-r
 import Image from "next/image";
 import Link from "next/link";
 import { BookingForm } from "@/components/forms/booking-form";
-import { HeroVideo } from "@/components/home/hero-video";
+import { HeroBackdrop } from "@/components/home/hero-video";
 import { Counter, Scribble } from "@/components/motion/extras";
-import { Magnetic, ScrollLine, Spotlight, Tilt } from "@/components/motion/interactive";
+import { Magnetic, ScrollLine, Spotlight } from "@/components/motion/interactive";
 import { VelocityMarquee } from "@/components/motion/velocity-marquee";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
@@ -47,47 +47,49 @@ const proof: { pre?: string; num?: string; text?: string; post?: string; label: 
 
 export function CoachingHero({ onPage = false }: { onPage?: boolean }) {
   return (
-    <section className="overflow-hidden bg-paper pt-28 pb-16 sm:pt-36 sm:pb-20">
-      <div className="container-x grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-        <div>
-          <p className="inline-flex animate-enter items-center gap-2 rounded-full bg-flame-500/10 px-4 py-2 text-[13px] font-bold text-flame-700">
-            <span className="size-2 animate-pulse rounded-full bg-flame-500" aria-hidden />
-            Limited seats · Vadodara &amp; online
-          </p>
-          <h1 className="mt-6 text-[2.75rem] leading-[1] font-semibold text-ink sm:text-6xl lg:text-[4.6rem]">
-            <SplitText text="Coaching that is" />{" "}
-            <span className="relative inline-block text-brand-700">
-              <SplitText text="about you." delay={0.2} />
-              <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500 sm:h-5" delay={1.1} />
-            </span>
-          </h1>
-          <p className="mt-7 max-w-xl animate-enter text-lg leading-8 text-muted [animation-delay:450ms] sm:text-xl sm:leading-9">
-            One-on-one mentoring and small, limited batches for <strong className="text-ink">JEE, NEET, Boards and Olympiads</strong>. A personal plan,
-            your own pace, and every doubt answered.
-          </p>
-          <div className="mt-9 animate-enter [animation-delay:600ms]">
-            <BookingCtas href={onPage ? "#book" : bookingHref} />
-          </div>
-          <a href={`tel:${site.phone}`} className="mt-5 inline-flex animate-enter items-center gap-2 text-sm font-semibold text-muted [animation-delay:700ms] hover:text-ink">
-            <Phone className="size-4" aria-hidden />
-            Or call {site.phoneDisplay}
-          </a>
-        </div>
-        <div className="relative animate-enter [animation-delay:300ms]">
-          <Tilt>
-            <HeroVideo />
-          </Tilt>
-          <div className="absolute -bottom-6 -left-4 flex animate-[float_6s_ease-in-out_infinite] items-center gap-3 rounded-2xl bg-ivory p-3 pr-5 shadow-lift sm:-left-8">
-            <Image src="/media/people/asit.webp" alt="" width={56} height={56} className="size-14 rounded-full object-cover" />
-            <p className="text-sm leading-snug">
-              <span className="block font-semibold text-ink">Asit Godbole</span>
-              <span className="text-muted">Founder · IIT Kharagpur</span>
+    <section className="overflow-hidden bg-paper pb-16 sm:pb-20">
+      {/* The film plays full width behind the headline; the header turns white over it. */}
+      <div className="relative isolate flex min-h-[100svh] items-end pt-32 pb-24 text-white sm:items-center sm:pb-28">
+        <HeroBackdrop />
+        <div className="container-x">
+          <div className="max-w-3xl">
+            <p className="inline-flex animate-enter items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[13px] font-bold backdrop-blur-md">
+              <span className="size-2 animate-pulse rounded-full bg-flame-500" aria-hidden />
+              Limited seats · Vadodara &amp; online
             </p>
+            <h1 className="mt-6 text-[2.9rem] leading-[1] font-semibold text-white drop-shadow-[0_2px_24px_rgb(0_0_0/0.35)] sm:text-7xl lg:text-[5.5rem]">
+              <SplitText text="Coaching that is" />{" "}
+              <span className="relative inline-block text-sun-400">
+                <SplitText text="about you." delay={0.2} />
+                <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500 sm:h-5" delay={1.1} />
+              </span>
+            </h1>
+            <p className="mt-5 max-w-xl animate-enter text-base leading-7 text-white/85 sm:mt-7 [animation-delay:450ms] sm:text-xl sm:leading-9">
+              One-on-one mentoring and small, limited batches for <strong className="text-white">JEE, NEET, Boards and Olympiads</strong>. A personal plan,
+              your own pace, and every doubt answered.
+            </p>
+            <div className="mt-7 animate-enter [animation-delay:600ms] sm:mt-9">
+              <BookingCtas light href={onPage ? "#book" : bookingHref} />
+            </div>
+            <div className="mt-8 flex animate-enter flex-wrap items-center gap-x-6 gap-y-4 [animation-delay:750ms]">
+              <span className="flex items-center gap-3">
+                <Image src="/media/people/asit.webp" alt="" width={48} height={48} className="size-12 rounded-full object-cover ring-2 ring-white/40" />
+                <span className="text-sm leading-snug">
+                  <span className="block font-semibold">Asit Godbole</span>
+                  <span className="text-white/70">Founder · IIT Kharagpur</span>
+                </span>
+              </span>
+              <a href={`tel:${site.phone}`} className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 hover:text-white">
+                <Phone className="size-4" aria-hidden />
+                Or call {site.phoneDisplay}
+              </a>
+            </div>
           </div>
         </div>
       </div>
+      <div className="h-12 sm:h-16" />
       <div className="container-x">
-        <ul className="mt-20 grid grid-cols-2 gap-y-8 border-t border-ink/15 pt-8 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-y-8 border-t border-ink/15 pt-8 lg:grid-cols-4">
           {proof.map((p) => (
             <li key={p.label} className="pr-4">
               <span className="block font-display text-3xl font-semibold tracking-tight text-brand-700 sm:text-4xl">

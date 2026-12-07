@@ -40,8 +40,10 @@ export function Header() {
     };
   }, [open]);
 
+  // Pages that open with the full-width film: the header is white over it until scrolled.
+  const dark = !raised && !open && (pathname === "/" || pathname === "/one-on-one-coaching");
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
-  const navClass = (active: boolean) => `relative py-2 text-[15px] font-medium transition ${active ? "text-ink" : "text-ink/60 hover:text-ink"}`;
+  const navClass = (active: boolean) => `relative py-2 text-[15px] font-medium transition ${dark ? (active ? "text-white" : "text-white/75 hover:text-white") : active ? "text-ink" : "text-ink/60 hover:text-ink"}`;
   const marker = (active: boolean) =>
     active && <span className="absolute -bottom-0.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-flame-500" />;
   const mobileLinks = [{ href: "/", label: "Home" }, ...navLinks.slice(0, 1), ...courseLinks, ...navLinks.slice(1), ...moreLinks];
@@ -57,9 +59,9 @@ export function Header() {
           <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${site.name}, home`}>
             {/* The tree from the logo; its wordmark is unreadable at this size. */}
             <Image src="/media/brand/logo-mark.png" alt="" width={178} height={192} loading="eager" className="h-11 w-auto shrink-0" />
-            <span className="font-display leading-none text-ink">
+            <span className={`font-display leading-none transition-colors duration-500 ${dark ? "text-white" : "text-ink"}`}>
               <span className="block text-[17px] font-bold tracking-tight">IITian&apos;s Chinmay</span>
-              <span className="mt-1 block text-[9.5px] font-semibold tracking-[0.42em] text-flame-600 uppercase">Academy</span>
+              <span className={`mt-1 block text-[9.5px] font-semibold tracking-[0.42em] uppercase ${dark ? "text-sun-400" : "text-flame-600"}`}>Academy</span>
             </span>
           </Link>
 
@@ -124,7 +126,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-5">
-            <Link href="/dashboard" className="link-line hidden text-[15px] font-medium text-ink/70 hover:text-ink 2xl:block">
+            <Link href="/dashboard" className={`link-line hidden text-[15px] font-medium 2xl:block ${dark ? "text-white/75 hover:text-white" : "text-ink/70 hover:text-ink"}`}>
               Student login
             </Link>
             <Link href={bookingHref} className="btn-primary hidden sm:inline-flex">
@@ -132,7 +134,7 @@ export function Header() {
             </Link>
             <button
               type="button"
-              className="relative grid size-12 cursor-pointer place-items-center rounded-full bg-ink text-ivory xl:hidden"
+              className={`relative grid size-12 cursor-pointer place-items-center rounded-full transition-colors duration-500 xl:hidden ${dark ? "bg-white text-ink" : "bg-ink text-ivory"}`}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((v) => !v)}
