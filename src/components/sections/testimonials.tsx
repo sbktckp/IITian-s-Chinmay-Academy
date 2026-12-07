@@ -57,7 +57,7 @@ export function Testimonials() {
                   >
                     {t.text}
                   </blockquote>
-                  <figcaption className="hand mt-8 text-4xl text-brand-700">— {t.name}</figcaption>
+                  <figcaption className="hand mt-8 text-4xl text-brand-700">- {t.name}</figcaption>
                 </m.figure>
               ))}
             </div>

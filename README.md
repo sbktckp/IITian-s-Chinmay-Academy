@@ -1,28 +1,49 @@
-# IITian's Chinmay Academy: website rebuild
+<h1 align="center">IITIAN'S CHINMAY ACADEMY</h1>
+<p align="center"><b>The website, video-course store and student area for a JEE, NEET and foundation coaching institute in Vadodara.</b><br>A full rebuild of the academy's old site that kept every URL and search ranking, then added paid online courses and one-on-one coaching bookings.</p>
 
-Website and video-course store for IITian's Chinmay Academy, a JEE, NEET and
-foundation coaching institute in Vadodara. It replaces the academy's old site
-while keeping its URLs and search rankings, and adds paid online courses.
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Razorpay-payments-0C2451?style=for-the-badge&logo=razorpay&logoColor=white" alt="Razorpay" />
+</p>
 
-**Live:** [iitianschinmayacademy.in](https://www.iitianschinmayacademy.in)
+<p align="center">
+  <a href="https://www.iitianschinmayacademy.in"><b>iitianschinmayacademy.in</b></a> &nbsp;·&nbsp;
+  <a href="#read-the-code-in-this-order">read the code</a> &nbsp;·&nbsp;
+  <a href="#run-locally">try it without any keys</a>
+</p>
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Motion · Supabase · Razorpay · Vercel
+---
 
-## Highlights
+## WHAT THIS IS
 
-- **Course store with Razorpay.** The server reads the price from the database,
-  creates the order, verifies the payment signature and the captured amount, then
-  grants access. A signed webhook covers students who close the tab mid-payment.
-- **Paid video lessons.** Videos stream through Bunny Stream or VdoCipher, and
-  the server checks enrolment before it hands out a lesson's player.
-- **Row-level security on every table**, with a test suite (`npm run test:db`)
-  that checks the access rules without a live Supabase project.
-- **Demo mode.** With no keys set, `npm run dev` runs the whole site, including
-  login and checkout, against a local JSON file, so anyone can try it.
-- **SEO, AEO and GEO:** pre-rendered pages, breadcrumbs, Course and WebSite
-  schema, a sitemap, `llms.txt` and AI-crawler rules.
-- **Motion that respects the visitor:** every animation honours "reduce motion"
-  and never hijacks scrolling.
+A coaching institute's website has two jobs: get parents and students to enquire, and, increasingly, sell learning online. This rebuild does both. The marketing pages, blog and programme pages are pre-rendered for speed and search. Behind them sits a small learning platform: students sign in, buy a recorded course with Razorpay, and watch paid video lessons that only enrolled students can open.
+
+The old site's URLs were kept exactly, so years of search rankings carried over on launch day. Pages that were removed redirect to their closest replacement.
+
+## WHAT I BUILT
+
+| | |
+|---|---|
+| **A course store with Razorpay** | The server reads the price from the database (never from the browser), creates the order, verifies the payment signature and the captured amount, then grants access. A signed webhook covers students who close the tab mid-payment. |
+| **Paid video lessons** | Videos stream through Bunny Stream or VdoCipher, and the server checks enrolment before it hands out a lesson's player. |
+| **Row-level security, tested** | Every table has RLS, and `npm run test:db` checks the access rules without needing a live Supabase project. |
+| **Demo mode** | With no keys set, `npm run dev` runs the whole site, login and checkout included, against a local JSON file. Anyone can clone it and click through. |
+| **One-on-one coaching bookings** | A booking form that sends each request to the academy as a lead. |
+| **SEO, AEO and GEO** | Pre-rendered pages, breadcrumbs, Course and WebSite schema, a sitemap, `llms.txt` and rules for AI crawlers, so the academy is findable on Google and in AI answers. |
+| **Motion that respects people** | Reveals, masked headlines and hand-drawn strokes, all switched off for visitors who ask for reduced motion. Motion never hijacks scrolling. |
+
+## READ THE CODE IN THIS ORDER
+
+1. **[`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)**: the schema and every RLS policy. Courses, lessons, orders, enrolments and leads.
+2. **[`supabase/tests/rules.test.mjs`](supabase/tests/rules.test.mjs)**: how the access rules are tested without a real database.
+3. **[`src/app/api/checkout/route.ts`](src/app/api/checkout/route.ts)** then **[`verify/route.ts`](src/app/api/checkout/verify/route.ts)**: price from the database, order creation, signature and amount checks.
+4. **[`src/app/api/webhooks/razorpay/route.ts`](src/app/api/webhooks/razorpay/route.ts)**: the safety net for closed tabs.
+5. **[`src/app/learn/[course]/[lesson]/page.tsx`](src/app/learn/%5Bcourse%5D/%5Blesson%5D/page.tsx)** with **[`src/lib/video.ts`](src/lib/video.ts)**: the enrolment check in front of every paid lesson.
+6. **[`src/lib/local-store.ts`](src/lib/local-store.ts)**: how demo mode swaps the database for a JSON file, and why it can never switch on in production.
+7. **[`legacy-redirects.ts`](legacy-redirects.ts)**: keeping old URLs alive.
 
 ## Run locally
 
@@ -66,6 +87,7 @@ and `npm run photos`.
 | --- | --- |
 | `/` | Home |
 | `/about-us` | About, free demo form |
+| `/one-on-one-coaching` | One-on-one coaching, booking form |
 | `/jee-coaching-in-vadodara`, `/neet-coaching-in-vadodara`, `/foundation-classes-in-vadodara` | Programme pages |
 | `/gallery`, `/blog`, `/blog/[slug]`, `/videos`, `/contact` | Content pages |
 | `/courses`, `/courses/[slug]` | Video course store |
@@ -133,8 +155,6 @@ for the right amount, then grants access. The webhook covers closed browser tabs
 - [ ] A test purchase and refund with live keys
 - [ ] An admin screen for courses and leads (not built yet; use the Supabase dashboard)
 
-## Credits
+---
 
-Built by [Smit Patil](https://smit.website) for IITian's Chinmay Academy. The
-academy's name, logo, photographs and course content belong to the academy; the
-code is shared to show the work.
+<p align="center">Built by <a href="https://smit.website"><b>Smit Bharat Patil</b></a> for IITian's Chinmay Academy.<br><sub>The academy's name, logo, photographs and course content belong to the academy. The code is shared so others can learn from it.</sub></p>
