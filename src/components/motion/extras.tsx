@@ -71,8 +71,11 @@ export function Counter({ value, className }: { value: string; className?: strin
   useEffect(() => {
     const el = ref.current;
     if (!el || !seen || reduced) return;
+    // Anything that is not a plain positive number is shown as written, never as 0 or NaN.
+    if (!/^\d+(\.\d+)?$/.test(value)) return;
     const decimals = value.split(".")[1]?.length ?? 0;
     const target = Number(value);
+    if (!Number.isFinite(target) || target <= 0) return;
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {

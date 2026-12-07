@@ -38,7 +38,8 @@ const proof: { pre?: string; num?: string; text?: string; post?: string; label: 
   { text: "IIT KGP", label: "Founder is an IIT Kharagpur alumnus" },
   { num: String(new Date().getFullYear() - site.founded), post: "+ yrs", label: `Coaching in Vadodara since ${site.founded}` },
   ...people.stars.slice(0, 2).map((s) => {
-    const num = s.percent.match(/[\d.]+/)?.[0] ?? "";
+    const num = s.percent.match(/\d+(\.\d+)?/)?.[0];
+    if (!num) return { text: s.percent, label: `${s.name}, ${s.standard}` };
     const rank = s.percent.startsWith("AIR");
     return { pre: rank ? "AIR " : "", num, post: rank ? "" : s.percent.includes("Percentile") ? " %ile" : "%", label: `${s.name}, ${s.standard}` };
   }),
