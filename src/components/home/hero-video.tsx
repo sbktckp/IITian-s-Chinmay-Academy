@@ -1,7 +1,6 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
@@ -9,6 +8,9 @@ import { documentary } from "@/content/media";
 import { photos } from "@/content/photos";
 
 const id = documentary.id;
+// In the server HTML, so the browser starts loading the film the instant the page arrives,
+// not after the page scripts have started (seconds later on a phone).
+const backdropSrc = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1&vq=hd1080&enablejsapi=1`;
 
 /**
  * The academy documentary filling the hero behind the text: muted, looping, no player
@@ -16,10 +18,8 @@ const id = documentary.id;
  * sound on and off. Browsers only allow autoplay without sound, so it always starts muted.
  */
 export function HeroBackdrop() {
-  const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLIFrameElement>(null);
-  const [src, setSrc] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [muted, setMuted] = useState(true);
   const [scale, setScale] = useState(1);
@@ -29,35 +29,30 @@ export function HeroBackdrop() {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setScale(Math.max(el.clientWidth / 1920, el.clientHeight / 1080) * 1.12);
+    const fit = () =>
+      setScale(Math.max(el.clientWidth / 1920, el.clientHeight / 1080) * 1.12);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  // Open the connections to YouTube straight away, then load the player as soon as the
-  // page is interactive: the film matters more here than shaving the last bit off load time.
-  preconnect("https://www.youtube-nocookie.com");
   preconnect("https://i.ytimg.com");
-  useEffect(() => {
-    if (reduced) return;
-    setSrc(
-      `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1&vq=hd1080&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,
-    );
-  }, [reduced]);
 
   // The photo fades once the film is really playing (YouTube reports its state) and its
   // start-up icons have gone, so visitors never see a spinner or a black frame.
   useEffect(() => {
-    if (!src) return;
     let heard = false;
     let playing = false;
     // Only if YouTube never answers (blocked, offline) is the photo faded blind.
     const fallback = setTimeout(() => !heard && setReady(true), 8000);
     // The player only reports once it has been asked after it is ready, so keep asking until it answers.
     const ask = setInterval(
-      () => player.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "hero", channel: "widget" }), "*"),
+      () =>
+        player.current?.contentWindow?.postMessage(
+          JSON.stringify({ event: "listening", id: "hero", channel: "widget" }),
+          "*",
+        ),
       250,
     );
     const onMessage = (e: MessageEvent) => {
@@ -79,10 +74,13 @@ export function HeroBackdrop() {
       clearInterval(ask);
       window.removeEventListener("message", onMessage);
     };
-  }, [src]);
+  }, []);
 
   const send = (func: string, args: unknown[] = []) =>
-    player.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+    player.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args }),
+      "*",
+    );
 
   // If a browser refuses to play with sound and pauses instead, go back to muted playback.
   useEffect(() => {
@@ -115,24 +113,38 @@ export function HeroBackdrop() {
 
   return (
     <>
-      <div ref={box} aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-navy-950">
-        {src && (
-          <iframe
-            ref={player}
-            src={src}
-            title=""
-            tabIndex={-1}
-            allow="autoplay; encrypted-media"
-            width={1920}
-            height={1080}
-            className="pointer-events-none absolute top-1/2 left-1/2 max-w-none"
-            style={{ width: 1920, height: 1080, transform: `translate(-50%, -50%) scale(${scale})` }}
-            onLoad={() => {
-              // Ask the player to report its state (playing, paused) back to this page.
-              player.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "hero", channel: "widget" }), "*");
-            }}
-          />
-        )}
+      <div
+        ref={box}
+        aria-hidden
+        className="absolute inset-0 -z-10 overflow-hidden bg-navy-950"
+      >
+        {/* Left out for visitors who ask for reduced motion. */}
+        <iframe
+          ref={player}
+          src={backdropSrc}
+          title=""
+          tabIndex={-1}
+          allow="autoplay; encrypted-media"
+          width={1920}
+          height={1080}
+          className="pointer-events-none absolute top-1/2 left-1/2 max-w-none motion-reduce:hidden"
+          style={{
+            width: 1920,
+            height: 1080,
+            transform: `translate(-50%, -50%) scale(${scale})`,
+          }}
+          onLoad={() => {
+            // Ask the player to report its state (playing, paused) back to this page.
+            player.current?.contentWindow?.postMessage(
+              JSON.stringify({
+                event: "listening",
+                id: "hero",
+                channel: "widget",
+              }),
+              "*",
+            );
+          }}
+        />
         <Image
           src={photos.doubtSolving.src}
           alt=""
@@ -157,8 +169,14 @@ export function HeroBackdrop() {
           // Top right on phones (the bottom has the action bar), bottom left on larger screens.
           className="absolute top-24 right-4 z-10 grid size-11 animate-enter cursor-pointer place-items-center rounded-full border border-white/25 bg-navy-950/40 sm:top-auto sm:right-auto sm:bottom-8 sm:left-8 sm:flex sm:size-auto sm:gap-2 sm:py-2.5 sm:pr-4 sm:pl-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-ink"
         >
-          {muted ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
-          <span className="sr-only sm:not-sr-only">{muted ? "Sound on" : "Sound off"}</span>
+          {muted ? (
+            <VolumeX className="size-4" aria-hidden />
+          ) : (
+            <Volume2 className="size-4" aria-hidden />
+          )}
+          <span className="sr-only sm:not-sr-only">
+            {muted ? "Sound on" : "Sound off"}
+          </span>
         </button>
       )}
     </>
