@@ -54,7 +54,7 @@ export function HeroVideo() {
             allow="autoplay; encrypted-media"
             // Scaled up a little so YouTube's own title bar sits outside the frame.
             className="pointer-events-none absolute top-1/2 left-1/2 aspect-video h-[118%] w-auto max-w-none -translate-1/2 scale-110 lg:h-[118%]"
-            onLoad={() => setTimeout(() => setReady(true), 2200)}
+            onLoad={() => setTimeout(() => setReady(true), 3500)}
           />
         )}
         <Image
@@ -71,7 +71,7 @@ export function HeroVideo() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="absolute bottom-5 left-5 flex cursor-pointer items-center gap-3 rounded-full bg-ivory/95 py-2 pr-5 pl-2 text-sm font-semibold text-ink shadow-lift backdrop-blur transition hover:scale-[1.03] sm:bottom-7 sm:left-7"
+          className="absolute right-5 bottom-5 flex cursor-pointer items-center gap-3 rounded-full bg-ivory/95 py-2 pr-5 pl-2 text-sm font-semibold text-ink shadow-lift backdrop-blur transition hover:scale-[1.03] sm:right-7 sm:bottom-7"
         >
           <span className="relative grid size-10 place-items-center rounded-full bg-flame-500 text-white">
             <span className="absolute inset-0 animate-ping rounded-full bg-flame-500/50" aria-hidden />
@@ -80,6 +80,8 @@ export function HeroVideo() {
           Watch our film
         </button>
         <p className="hand pointer-events-none absolute top-5 right-6 -rotate-3 text-2xl text-white drop-shadow sm:text-3xl">a class apart</p>
+        {/* Keeps YouTube's own overlay from catching the eye while it starts. */}
+        <div className="pointer-events-none absolute inset-0 bg-navy-950/10" />
       </div>
 
       <AnimatePresence>
