@@ -1,0 +1,299 @@
+import { ArrowRight, Check, Phone, PlayCircle, Users, UserRound } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { BookingForm } from "@/components/forms/booking-form";
+import { Scribble } from "@/components/motion/extras";
+import { PhotoFrame } from "@/components/motion/media";
+import { Reveal } from "@/components/motion/reveal";
+import { SplitText } from "@/components/motion/split-text";
+import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { SectionHeading } from "@/components/ui/section";
+import people from "@/content/people.json";
+import { photos } from "@/content/photos";
+import { bookingHref, bookingLabel, courseLinks, site, whatsappUrl } from "@/content/site";
+
+const bookingMessage = "Hello! I'd like to book a free one-on-one session. Please share available slots.";
+
+/** The two buttons every section ends with: book (primary) or talk on WhatsApp. */
+export function BookingCtas({ light = false, href = bookingHref }: { light?: boolean; href?: string }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Link href={href} className="btn-primary min-h-14 px-8 text-base">
+        {bookingLabel}
+        <ArrowRight className="size-4" aria-hidden />
+      </Link>
+      <a href={whatsappUrl(bookingMessage)} target="_blank" rel="noopener noreferrer" className={`${light ? "btn-ghost-light" : "btn-outline"} min-h-14`}>
+        <WhatsAppIcon />
+        WhatsApp us
+      </a>
+    </div>
+  );
+}
+
+const proof = [
+  { value: "IIT KGP", label: "Founder is an IIT Kharagpur alumnus" },
+  { value: `${new Date().getFullYear() - site.founded}+ yrs`, label: `Coaching in Vadodara since ${site.founded}` },
+  ...people.stars.slice(0, 2).map((s) => ({ value: s.percent.replace(" Percentile", " %ile"), label: `${s.name}, ${s.standard}` })),
+];
+
+export function CoachingHero({ onPage = false }: { onPage?: boolean }) {
+  return (
+    <section className="overflow-hidden bg-paper pt-28 pb-16 sm:pt-36 sm:pb-20">
+      <div className="container-x grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+        <div>
+          <p className="inline-flex animate-enter items-center gap-2 rounded-full bg-flame-500/10 px-4 py-2 text-[13px] font-bold text-flame-700">
+            <span className="size-2 animate-pulse rounded-full bg-flame-500" aria-hidden />
+            Limited seats · Vadodara &amp; online
+          </p>
+          <h1 className="mt-6 text-[2.75rem] leading-[1] font-semibold text-ink sm:text-6xl lg:text-[4.6rem]">
+            <SplitText text="Coaching that is" />{" "}
+            <span className="relative inline-block text-brand-700">
+              <SplitText text="about you." delay={0.2} />
+              <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500 sm:h-5" delay={1.1} />
+            </span>
+          </h1>
+          <p className="mt-7 max-w-xl animate-enter text-lg leading-8 text-muted [animation-delay:450ms] sm:text-xl sm:leading-9">
+            One-on-one mentoring and small, limited batches for <strong className="text-ink">JEE, NEET, Boards and Olympiads</strong>. A personal plan,
+            your own pace, and every doubt answered.
+          </p>
+          <div className="mt-9 animate-enter [animation-delay:600ms]">
+            <BookingCtas href={onPage ? "#book" : bookingHref} />
+          </div>
+          <a href={`tel:${site.phone}`} className="mt-5 inline-flex animate-enter items-center gap-2 text-sm font-semibold text-muted [animation-delay:700ms] hover:text-ink">
+            <Phone className="size-4" aria-hidden />
+            Or call {site.phoneDisplay}
+          </a>
+        </div>
+        <div className="relative animate-enter [animation-delay:300ms]">
+          <PhotoFrame photo={photos.personal} className="aspect-[4/5] shadow-lift" sizes="(min-width:1024px) 40vw, 100vw" />
+          <div className="absolute -bottom-6 -left-4 flex items-center gap-3 rounded-2xl bg-ivory p-3 pr-5 shadow-lift sm:-left-8">
+            <Image src="/media/people/asit.webp" alt="" width={56} height={56} className="size-14 rounded-full object-cover" />
+            <p className="text-sm leading-snug">
+              <span className="block font-semibold text-ink">Asit Godbole</span>
+              <span className="text-muted">Founder · IIT Kharagpur</span>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="container-x">
+        <ul className="mt-20 grid grid-cols-2 gap-y-8 border-t border-ink/15 pt-8 lg:grid-cols-4">
+          {proof.map((p) => (
+            <li key={p.label} className="pr-4">
+              <span className="block font-display text-3xl font-semibold tracking-tight text-brand-700 sm:text-4xl">{p.value}</span>
+              <span className="mt-1 block text-sm text-muted">{p.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const oneOnOne = [
+  "A mentor who teaches only you",
+  "A study plan built around your gaps and your goal",
+  "Timings that fit your school and schedule",
+  "Every doubt cleared in the session, not later",
+  "Regular tests with personal feedback",
+  "At our Vadodara centre or online",
+];
+const smallBatch = [
+  "Limited seats, so every student is seen",
+  "Structured syllabus with regular tests",
+  "Personal doubt-solving after class",
+  "Learn alongside motivated peers",
+];
+
+export function Formats() {
+  return (
+    <section className="section" id="formats">
+      <div className="container-x">
+        <SectionHeading eyebrow="Two ways to learn" title="Personal attention, either way." intro="Choose one-on-one coaching, or a small batch where seats are kept deliberately limited." />
+        <div className="mt-16 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+          <Reveal className="relative flex flex-col overflow-hidden rounded-[2rem] bg-ink p-8 text-ivory sm:p-12">
+            <span className="absolute top-8 right-8 rounded-full bg-sun-400 px-3 py-1 text-[11px] font-bold tracking-wider text-ink uppercase">Our speciality</span>
+            <UserRound className="size-10 text-sun-400" aria-hidden />
+            <h3 className="mt-6 text-4xl font-semibold sm:text-5xl">One-on-one coaching</h3>
+            <p className="mt-3 max-w-md text-lg leading-8 text-white/65">Just you and your mentor. The fastest way to close gaps and build confidence.</p>
+            <ul className="mt-8 grid flex-1 gap-3 sm:grid-cols-2">
+              {oneOnOne.map((f) => (
+                <li key={f} className="flex gap-3 text-[15px] leading-6">
+                  <Check className="mt-0.5 size-5 shrink-0 text-sun-400" aria-hidden />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10">
+              <Link href={bookingHref} className="btn-primary min-h-14 px-8 text-base">
+                Book a free 1:1 session
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1} className="flex flex-col rounded-[2rem] border border-line bg-paper p-8 sm:p-12">
+            <Users className="size-10 text-brand-700" aria-hidden />
+            <h3 className="mt-6 text-4xl font-semibold sm:text-5xl">Small batches</h3>
+            <p className="mt-3 text-lg leading-8 text-muted">Classroom energy without getting lost in a crowd.</p>
+            <ul className="mt-8 grid flex-1 gap-3">
+              {smallBatch.map((f) => (
+                <li key={f} className="flex gap-3 text-[15px] leading-6">
+                  <Check className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10">
+              <a
+                href={whatsappUrl("Hello! I'd like to know about seats in your upcoming batch.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline min-h-14"
+              >
+                <WhatsAppIcon />
+                Ask about batch seats
+              </a>
+            </div>
+          </Reveal>
+        </div>
+        <Reveal className="mt-6 flex flex-col items-start justify-between gap-5 rounded-[2rem] border border-line p-6 sm:flex-row sm:items-center sm:p-8">
+          <p className="flex items-start gap-4">
+            <PlayCircle className="mt-1 size-8 shrink-0 text-flame-600" aria-hidden />
+            <span>
+              <span className="block font-display text-xl font-semibold">Not ready yet? Start with a recorded session.</span>
+              <span className="text-muted">StrateJEET: how to approach the JEE paper and the last few days before it. Watch anytime.</span>
+            </span>
+          </p>
+          <Link href="/courses/stratejeet" className="btn-brand shrink-0">
+            View recorded course
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+const steps = [
+  ["Book a free session", "Fill a short form or message us. We call you within 24 hours to fix a time."],
+  ["Meet your mentor", "We find out where you stand, what you are aiming for and what is holding you back."],
+  ["Get your personal plan", "One-on-one or a small batch, at the centre or online, at timings that suit you."],
+];
+
+export function HowItWorks() {
+  return (
+    <section className="section bg-ink text-ivory">
+      <div className="container-x">
+        <SectionHeading light eyebrow="How it works" title="Three steps to your first class." />
+        <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
+          {steps.map(([title, text], i) => (
+            <Reveal as="li" key={title} delay={i * 0.1} className="border-t border-white/20 pt-8">
+              <span className="font-display text-6xl font-semibold text-transparent [-webkit-text-stroke:1.5px_var(--color-sun-400)]">{i + 1}</span>
+              <h3 className="mt-5 text-2xl font-semibold sm:text-3xl">{title}</h3>
+              <p className="mt-3 text-[16px] leading-7 text-white/65">{text}</p>
+            </Reveal>
+          ))}
+        </ol>
+        <div className="mt-16 flex justify-center">
+          <BookingCtas light />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ExamChips() {
+  return (
+    <section className="section !py-16 sm:!py-20">
+      <div className="container-x flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+        <div>
+          <p className="eyebrow">Exams we coach for</p>
+          <p className="mt-4 max-w-md text-muted">Every exam is available one-on-one or in a small batch.</p>
+        </div>
+        <ul className="flex flex-wrap gap-3">
+          {[...courseLinks, { href: "/contact", label: "Olympiads", note: "" }].map((c) => (
+            <li key={c.href}>
+              <Link
+                href={c.href}
+                className="group inline-flex items-center gap-2 rounded-full border border-ink/20 px-5 py-3 font-display text-lg font-semibold transition hover:border-ink hover:bg-ink hover:text-ivory"
+              >
+                {c.label}
+                <ArrowRight className="size-4 transition group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export const coachingFaqs = [
+  ["Is the first session really free?", "Yes. The first session is free and there is no obligation to join afterwards."],
+  [
+    "What is the difference between one-on-one and a small batch?",
+    "One-on-one is just the student and a mentor, with a plan and timings made for them. A small batch is a classroom with deliberately limited seats, so each student still gets personal attention and doubt-solving.",
+  ],
+  ["Can my child study online?", "Yes. Both one-on-one coaching and batches are available online as well as at our centre on Vasna Road, Vadodara."],
+  ["Which classes and exams do you cover?", "Classes 6 to 12 and droppers: JEE Main and Advanced, NEET, BITSAT, board exams (CBSE, GSEB, ICSE, IGCSE) and Olympiads."],
+  ["How do I know the fees and timings?", "They depend on the class, the subjects and the format you choose. We share them on the call after you book your free session."],
+];
+
+export function Faq() {
+  return (
+    <section className="section bg-paper">
+      <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        <SectionHeading align="left" eyebrow="Questions" title="Before you book" />
+        <div className="divide-y divide-ink/15 border-y border-ink/15">
+          {coachingFaqs.map(([q, a]) => (
+            <details key={q} className="group py-6">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-xl font-semibold tracking-tight">
+                {q}
+                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/20 text-xl transition group-open:rotate-45" aria-hidden>
+                  +
+                </span>
+              </summary>
+              <p className="mt-4 max-w-2xl leading-7 text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function BookingBand() {
+  return (
+    <section id="book" className="section relative scroll-mt-20 overflow-hidden bg-brand-700 text-white">
+      <div aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0_43px,rgb(255_255_255/0.09)_43px_44px)]" />
+      <div className="container-x relative grid items-center gap-14 lg:grid-cols-[1fr_1.05fr]">
+        <div>
+          <p className="eyebrow !text-sun-400">Limited seats</p>
+          <h2 className="mt-6 text-5xl leading-[0.98] font-semibold sm:text-7xl">
+            <SplitText text="Your first session is on us." />
+          </h2>
+          <ul className="mt-8 space-y-3 text-lg text-white/80">
+            {["Meet a mentor one-on-one", "Find your strong and weak areas", "Leave with a clear plan, even if you don't join"].map((t) => (
+              <li key={t} className="flex gap-3">
+                <Check className="mt-1 size-5 shrink-0 text-sun-400" aria-hidden />
+                {t}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a href={`tel:${site.phone}`} className="btn-ghost-light">
+              <Phone className="size-4" aria-hidden />
+              {site.phoneDisplay}
+            </a>
+            <a href={whatsappUrl(bookingMessage)} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
+              <WhatsAppIcon />
+              WhatsApp us
+            </a>
+          </div>
+        </div>
+        <Reveal y={40}>
+          <BookingForm />
+        </Reveal>
+      </div>
+    </section>
+  );
+}

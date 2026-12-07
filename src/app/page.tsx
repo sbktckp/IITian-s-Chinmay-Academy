@@ -1,36 +1,29 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/home/hero";
-import { ExamBand, Manifesto } from "@/components/home/manifesto";
-import { MarkSection } from "@/components/mark/mark-section";
-import { CoursesOffered } from "@/components/sections/courses-offered";
-import { ExamIndex } from "@/components/sections/exam-index";
-import { LifeReel } from "@/components/sections/life";
-import { Documentary, EnquiryBand, FeaturedVideoCourses, StudentReviews } from "@/components/sections/misc";
-import { StarStudents, Teachers } from "@/components/sections/people";
+import { Manifesto } from "@/components/home/manifesto";
+import { BookingBand, CoachingHero, ExamChips, Faq, Formats, HowItWorks } from "@/components/sections/coaching";
+import { StarStudents } from "@/components/sections/people";
 import { Testimonials } from "@/components/sections/testimonials";
-import { WhyChoose } from "@/components/sections/why-choose";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
-export const revalidate = 300; // picks up new video courses
+export const metadata: Metadata = {
+  title: "One-on-One JEE, NEET & Board Coaching in Vadodara",
+  description:
+    "Personal one-on-one coaching and small, limited batches for JEE, NEET, Boards and Olympiads in Vadodara and online. Founded by an IIT Kharagpur alumnus. Book a free 1:1 session.",
+  alternates: { canonical: "/" },
+};
 
+/** One story, one action: personal coaching, and a free session to try it. */
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <ExamBand />
-      <Manifesto />
-      <MarkSection />
-      <CoursesOffered />
-      <ExamIndex />
-      <Documentary />
-      <WhyChoose />
+      <CoachingHero />
+      <Formats />
+      <HowItWorks />
       <StarStudents />
-      <Teachers />
-      <LifeReel />
-      <FeaturedVideoCourses />
-      <StudentReviews />
+      <ExamChips />
+      <Manifesto />
       <Testimonials />
-      <EnquiryBand />
+      <Faq />
+      <BookingBand />
     </>
   );
 }

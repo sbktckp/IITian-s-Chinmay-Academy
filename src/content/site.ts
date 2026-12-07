@@ -33,16 +33,27 @@ export function whatsappUrl(message?: string) {
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
+/** The page every "book" button leads to, so the visitor always lands on the form. */
+export const bookingHref = "/one-on-one-coaching#book";
+export const bookingLabel = "Book a free 1:1 session";
+
+/** Exams we coach for, offered one-on-one or in a small batch. */
 export const courseLinks = [
   { href: "/jee-coaching-in-vadodara", label: "JEE Main & Advanced", note: "IITs, NITs and IIITs" },
   { href: "/neet-coaching-in-vadodara", label: "NEET (Medical)", note: "MBBS, BDS and more" },
-  { href: "/foundation-classes-in-vadodara", label: "Foundation Courses", note: "Class 11 & 12 Science" },
+  { href: "/foundation-classes-in-vadodara", label: "Boards & Foundation", note: "Class 6 to 12" },
 ];
 
 export const navLinks = [
+  { href: "/one-on-one-coaching", label: "1:1 Coaching" },
+  { href: "/courses", label: "Recorded Course" },
   { href: "/about-us", label: "About" },
-  { href: "/courses", label: "Video Courses" },
-  { href: "/gallery", label: "Gallery" },
+  { href: "/contact", label: "Contact" },
+];
+
+/** Kept out of the top bar so it stays short; listed in the footer. */
+export const moreLinks = [
+  { href: "/gallery", label: "Results & Gallery" },
+  { href: "/videos", label: "Free Videos" },
   { href: "/blog", label: "Blog" },
-  { href: "/videos", label: "Videos" },
 ];

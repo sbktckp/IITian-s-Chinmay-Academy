@@ -8,6 +8,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     "",
+    "/one-on-one-coaching",
     "/about-us",
     "/jee-coaching-in-vadodara",
     "/neet-coaching-in-vadodara",

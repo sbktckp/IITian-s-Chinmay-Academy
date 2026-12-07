@@ -1,14 +1,14 @@
 "use client";
 
-import { MessageSquareText, Phone } from "lucide-react";
+import { CalendarCheck, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { m, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
-import { site, whatsappUrl } from "@/content/site";
+import { bookingHref, site, whatsappUrl } from "@/content/site";
 
-const message = "Hello! I'm interested in your courses. Can you please provide more information?";
+const message = "Hello! I'd like to book a free one-on-one session. Please share available slots.";
 
 /** Small and kept in the margin, so it never sits on top of the page's text. */
 function Bubble({ href, label, className, children }: { href: string; label: string; className: string; children: React.ReactNode }) {
@@ -68,9 +68,9 @@ export function FloatingActions() {
           <WhatsAppIcon className="size-4" />
           WhatsApp
         </a>
-        <Link href="/contact" className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-flame-600">
-          <MessageSquareText className="size-4" aria-hidden />
-          Enquire
+        <Link href={bookingHref} className="flex min-h-12 flex-[1.4] items-center justify-center gap-2 rounded-full bg-flame-600">
+          <CalendarCheck className="size-4" aria-hidden />
+          Book 1:1
         </Link>
       </nav>
     </>

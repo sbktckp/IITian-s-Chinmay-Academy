@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ease } from "@/components/motion/reveal";
-import { courseLinks, navLinks, site } from "@/content/site";
+import { bookingHref, courseLinks, moreLinks, navLinks, site } from "@/content/site";
 
 export function Header() {
   const pathname = usePathname();
@@ -44,7 +44,7 @@ export function Header() {
   const navClass = (active: boolean) => `relative py-2 text-[15px] font-medium transition ${active ? "text-ink" : "text-ink/60 hover:text-ink"}`;
   const marker = (active: boolean) =>
     active && <span className="absolute -bottom-0.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-flame-500" />;
-  const mobileLinks = [{ href: "/", label: "Home" }, ...courseLinks, ...navLinks, { href: "/contact", label: "Contact" }];
+  const mobileLinks = [{ href: "/", label: "Home" }, ...navLinks.slice(0, 1), ...courseLinks, ...navLinks.slice(1), ...moreLinks];
 
   return (
     <>
@@ -64,6 +64,12 @@ export function Header() {
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-8 xl:flex">
+            {navLinks.slice(0, 1).map((l) => (
+              <Link key={l.href} href={l.href} className={navClass(isActive(l.href))}>
+                {l.label}
+                {marker(isActive(l.href))}
+              </Link>
+            ))}
             <div
               className="relative"
               onMouseEnter={() => setCoursesOpen(true)}
@@ -77,7 +83,7 @@ export function Header() {
                 aria-controls="courses-menu"
                 onClick={() => setCoursesOpen((v) => !v)}
               >
-                Courses
+                Exams
                 <ChevronDown className={`size-3.5 transition duration-300 ${coursesOpen ? "rotate-180" : ""}`} aria-hidden />
                 {marker(courseLinks.some((c) => isActive(c.href)))}
               </button>
@@ -109,7 +115,7 @@ export function Header() {
                 )}
               </AnimatePresence>
             </div>
-            {navLinks.map((l) => (
+            {navLinks.slice(1).map((l) => (
               <Link key={l.href} href={l.href} className={navClass(isActive(l.href))}>
                 {l.label}
                 {marker(isActive(l.href))}
@@ -118,11 +124,11 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-5">
-            <Link href="/dashboard" className="link-line hidden text-[15px] font-medium text-ink/70 hover:text-ink md:block">
+            <Link href="/dashboard" className="link-line hidden text-[15px] font-medium text-ink/70 hover:text-ink 2xl:block">
               Student login
             </Link>
-            <Link href="/contact" className="btn-brand hidden sm:inline-flex">
-              Contact Us
+            <Link href={bookingHref} className="btn-primary hidden sm:inline-flex">
+              Book free 1:1 session
             </Link>
             <button
               type="button"
@@ -171,7 +177,10 @@ export function Header() {
                 ))}
               </ul>
               <div className="mt-8 grid gap-3">
-                <Link href="/dashboard" className="btn-brand">
+                <Link href={bookingHref} className="btn-primary">
+                  Book free 1:1 session
+                </Link>
+                <Link href="/dashboard" className="btn-outline">
                   Student login
                 </Link>
                 <a href={`tel:${site.phone}`} className="btn-outline">

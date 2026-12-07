@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CourseCard } from "@/components/store/course-card";
+import { BookingBand } from "@/components/sections/coaching";
 import { PageHero } from "@/components/ui/section";
 import { getUser } from "@/lib/auth";
 import { getCourses, getEnrolledCourseIds } from "@/lib/courses";
@@ -10,7 +11,7 @@ import { demoMode } from "@/lib/env";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Video Courses",
+  title: "Recorded Course",
   description: "Recorded video courses from IITian's Chinmay Academy. Buy once and watch from your student dashboard.",
   alternates: { canonical: "/courses" },
 };
@@ -21,7 +22,7 @@ export default async function CoursesPage() {
 
   return (
     <>
-      <PageHero title="Video Courses" intro="Learn from our faculty at your own pace. Pay once, then watch from your dashboard." crumbs={[{ label: "Video Courses" }]} />
+      <PageHero title="Recorded Course" intro="Self-paced sessions from our founder. Pay once and watch from your dashboard. Want a mentor of your own? Book a free one-on-one session." crumbs={[{ label: "Recorded Course" }]} />
       <section className="section !pt-8">
         <div className="container-x">
           {demoMode && (
@@ -48,6 +49,7 @@ export default async function CoursesPage() {
           )}
         </div>
       </section>
+      <BookingBand />
     </>
   );
 }

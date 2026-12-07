@@ -3,17 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon, YouTubeIcon } from "@/components/ui/brand-icons";
-import { courseLinks, site, whatsappUrl } from "@/content/site";
+import { courseLinks, moreLinks, navLinks, site, whatsappUrl } from "@/content/site";
 
-const explore = [
-  { href: "/", label: "Home" },
-  { href: "/about-us", label: "About" },
-  { href: "/courses", label: "Video Courses" },
-  { href: "/gallery", label: "Gallery" },
-  { href: "/blog", label: "Blog" },
-  { href: "/videos", label: "Videos" },
-  { href: "/contact", label: "Contact" },
-];
+const explore = [{ href: "/", label: "Home" }, ...navLinks, ...moreLinks];
 
 const socials = [
   { href: site.social.instagram, label: "Instagram", Icon: InstagramIcon },
@@ -70,7 +62,7 @@ export function Footer() {
             ))}
           </ul>
         </div>
-        <Column title="Courses" links={courseLinks} />
+        <Column title="Exams we coach" links={courseLinks} />
         <Column title="Explore" links={explore} />
         <div>
           <h2 className={heading}>Visit or call</h2>
