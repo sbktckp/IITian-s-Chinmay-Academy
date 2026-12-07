@@ -3,14 +3,14 @@
 import { Play, X } from "lucide-react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ease } from "@/components/motion/reveal";
 import { documentary } from "@/content/media";
 import { photos } from "@/content/photos";
 
 const id = documentary.id;
 // Muted, looping, no controls: a moving backdrop, not a player.
-const backdrop = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1`;
+const backdrop = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1&vq=hd1080`;
 
 /**
  * The academy documentary playing silently behind a photo that fades away once the
@@ -22,6 +22,19 @@ export function HeroVideo() {
   const [load, setLoad] = useState(false);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+
+  // Scale the full-HD player so it covers the frame at any size.
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const fit = () => setScale(Math.max(el.clientWidth / 1920, el.clientHeight / 1080) * 1.15);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Wait until the page itself is ready, so the video never slows the first paint.
   useEffect(() => {
@@ -44,7 +57,7 @@ export function HeroVideo() {
 
   return (
     <>
-      <div className="group relative aspect-video overflow-hidden rounded-[1.75rem] bg-navy-950 shadow-lift lg:aspect-[4/5]">
+      <div ref={frame} className="group relative aspect-video overflow-hidden rounded-[1.75rem] bg-navy-950 shadow-lift lg:aspect-[4/5]">
         {load && (
           <iframe
             src={backdrop}
@@ -52,8 +65,12 @@ export function HeroVideo() {
             aria-hidden
             tabIndex={-1}
             allow="autoplay; encrypted-media"
-            // Scaled up a little so YouTube's own title bar sits outside the frame.
-            className="pointer-events-none absolute top-1/2 left-1/2 aspect-video h-[118%] w-auto max-w-none -translate-1/2 scale-110 lg:h-[118%]"
+            width={1920}
+            height={1080}
+            // YouTube picks the stream quality from the player's real size, so the player is
+            // laid out at full HD and scaled down to cover the frame (a little extra hides its title bar).
+            className="pointer-events-none absolute top-1/2 left-1/2 max-w-none origin-center"
+            style={{ width: 1920, height: 1080, transform: `translate(-50%, -50%) scale(${scale})` }}
             onLoad={() => setTimeout(() => setReady(true), 3500)}
           />
         )}
