@@ -4,6 +4,7 @@ import { Volume2, VolumeX } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { preconnect } from "react-dom";
 import { documentary } from "@/content/media";
 import { photos } from "@/content/photos";
 
@@ -35,20 +36,50 @@ export function HeroBackdrop() {
     return () => ro.disconnect();
   }, []);
 
-  // Start the video only once the page itself has loaded, so it never slows the first paint.
+  // Open the connections to YouTube straight away, then load the player as soon as the
+  // page is interactive: the film matters more here than shaving the last bit off load time.
+  preconnect("https://www.youtube-nocookie.com");
+  preconnect("https://i.ytimg.com");
   useEffect(() => {
     if (reduced) return;
-    const start = () =>
-      setSrc(
-        `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1&vq=hd1080&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,
-      );
-    if (document.readyState === "complete") {
-      const t = setTimeout(start, 400);
-      return () => clearTimeout(t);
-    }
-    window.addEventListener("load", start, { once: true });
-    return () => window.removeEventListener("load", start);
+    setSrc(
+      `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&modestbranding=1&vq=hd1080&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,
+    );
   }, [reduced]);
+
+  // The photo fades once the film is really playing (YouTube reports its state) and its
+  // start-up icons have gone, so visitors never see a spinner or a black frame.
+  useEffect(() => {
+    if (!src) return;
+    let heard = false;
+    let playing = false;
+    // Only if YouTube never answers (blocked, offline) is the photo faded blind.
+    const fallback = setTimeout(() => !heard && setReady(true), 8000);
+    // The player only reports once it has been asked after it is ready, so keep asking until it answers.
+    const ask = setInterval(
+      () => player.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "hero", channel: "widget" }), "*"),
+      250,
+    );
+    const onMessage = (e: MessageEvent) => {
+      if (!String(e.origin).includes("youtube")) return;
+      heard = true;
+      clearInterval(ask);
+      try {
+        const info = JSON.parse(e.data)?.info;
+        // Once playing, wait for YouTube's start-up icons (pause, skip) to fade, about 2.5 s.
+        if (!playing && (info?.playerState === 1 || info?.currentTime > 0.4)) {
+          playing = true;
+          setTimeout(() => setReady(true), 2600);
+        }
+      } catch {}
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      clearTimeout(fallback);
+      clearInterval(ask);
+      window.removeEventListener("message", onMessage);
+    };
+  }, [src]);
 
   const send = (func: string, args: unknown[] = []) =>
     player.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
@@ -97,9 +128,8 @@ export function HeroBackdrop() {
             className="pointer-events-none absolute top-1/2 left-1/2 max-w-none"
             style={{ width: 1920, height: 1080, transform: `translate(-50%, -50%) scale(${scale})` }}
             onLoad={() => {
-              // Ask the player to report its state, so a refused unmute can be undone.
-              player.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "hero" }), "*");
-              setTimeout(() => setReady(true), 3500);
+              // Ask the player to report its state (playing, paused) back to this page.
+              player.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "hero", channel: "widget" }), "*");
             }}
           />
         )}
@@ -109,7 +139,7 @@ export function HeroBackdrop() {
           fill
           priority
           sizes="100vw"
-          className={`object-cover transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}
+          className={`animate-[drift_9s_ease-out_forwards] object-cover transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}
           style={{ objectPosition: photos.doubtSolving.position }}
         />
         {/* Tint so the white text always reads, strongest behind the words. */}
