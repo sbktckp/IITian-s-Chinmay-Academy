@@ -14,3 +14,7 @@ next-env.d.ts
 
 # files retired during clean-up, kept locally for reference
 _archive/
+
+# Env files hold real keys: never commit them. Templates like .env.example are fine.
+.env*
+!.env.example
