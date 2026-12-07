@@ -247,13 +247,3 @@ body::after {
     animation: none;
   }
 }
-
-/* The hero photo drifts slowly while the film loads behind it, so the first screen moves at once. */
-@keyframes drift {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.12);
-  }
-}
