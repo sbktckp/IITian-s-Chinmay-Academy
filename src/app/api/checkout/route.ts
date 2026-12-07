@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getUser } from "@/lib/auth";
 import { fulfillOrder, getCourseForSale, getEnrolledCourseIds, saveOrder } from "@/lib/courses";
-import { demoMode, razorpayConfigured } from "@/lib/env";
+import { demoMode, razorpayConfigured, razorpayEnv } from "@/lib/env";
 import { jsonError, rateLimited, readJson, sameOrigin } from "@/lib/http";
 import { createRazorpayOrder } from "@/lib/razorpay";
 
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       });
       return Response.json({
         mode: "razorpay",
-        keyId: process.env.RAZORPAY_KEY_ID,
+        keyId: razorpayEnv.keyId,
         orderId: order.id,
         amount: order.amount,
         currency: order.currency,

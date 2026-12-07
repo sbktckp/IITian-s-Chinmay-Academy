@@ -1,10 +1,11 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { razorpayEnv } from "./env";
 
 const API = "https://api.razorpay.com/v1";
 
 async function razorpay<T>(path: string, init?: RequestInit): Promise<T> {
-  const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
+  const auth = Buffer.from(`${razorpayEnv.keyId}:${razorpayEnv.keySecret}`).toString("base64");
   const response = await fetch(`${API}${path}`, {
     ...init,
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
@@ -33,7 +34,7 @@ function signatureMatches(payload: string, secret: string, signature: string) {
 }
 
 export const verifyCheckoutSignature = (orderId: string, paymentId: string, signature: string) =>
-  signatureMatches(`${orderId}|${paymentId}`, process.env.RAZORPAY_KEY_SECRET!, signature);
+  signatureMatches(`${orderId}|${paymentId}`, razorpayEnv.keySecret, signature);
 
 export const verifyWebhookSignature = (rawBody: string, signature: string) =>
-  signatureMatches(rawBody, process.env.RAZORPAY_WEBHOOK_SECRET!, signature);
+  signatureMatches(rawBody, razorpayEnv.webhookSecret, signature);

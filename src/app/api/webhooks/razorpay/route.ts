@@ -1,4 +1,5 @@
 import { findOrder, fulfillOrder } from "@/lib/courses";
+import { razorpayEnv } from "@/lib/env";
 import { jsonError } from "@/lib/http";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 
@@ -7,7 +8,7 @@ import { verifyWebhookSignature } from "@/lib/razorpay";
  * confirm. In the Razorpay dashboard subscribe this URL to `payment.captured`.
  */
 export async function POST(request: Request) {
-  if (!process.env.RAZORPAY_WEBHOOK_SECRET) return jsonError("Webhook not configured.", 503);
+  if (!razorpayEnv.webhookSecret) return jsonError("Webhook not configured.", 503);
 
   const raw = await request.text();
   if (!verifyWebhookSignature(raw, request.headers.get("x-razorpay-signature") ?? "")) {

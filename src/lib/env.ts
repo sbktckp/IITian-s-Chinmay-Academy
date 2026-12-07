@@ -6,7 +6,14 @@ export const supabaseConfigured = Boolean(
     process.env.SUPABASE_SECRET_KEY,
 );
 
-export const razorpayConfigured = Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+/** Trimmed, because values pasted into a dashboard often carry a trailing newline. */
+export const razorpayEnv = {
+  keyId: process.env.RAZORPAY_KEY_ID?.trim() ?? "",
+  keySecret: process.env.RAZORPAY_KEY_SECRET?.trim() ?? "",
+  webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET?.trim() ?? "",
+};
+
+export const razorpayConfigured = Boolean(razorpayEnv.keyId && razorpayEnv.keySecret);
 
 /**
  * Demo mode gives passwordless login and free "purchases" so the whole flow can be
