@@ -24,7 +24,10 @@ export async function getPlayback(video: LessonVideo | null): Promise<Playback> 
     case "bunny": {
       const library = process.env.BUNNY_STREAM_LIBRARY_ID;
       const key = process.env.BUNNY_STREAM_TOKEN_KEY;
-      if (!library || !key) return { kind: "unavailable" };
+      if (!library) return { kind: "unavailable" };
+      // Without a token key the library must have embed token authentication off;
+      // playback is then limited only by Bunny's allowed-domain list.
+      if (!key) return { kind: "iframe", src: `https://player.mediadelivery.net/embed/${library}/${id}` };
       const expires = Math.floor(Date.now() / 1000) + LINK_TTL_SECONDS;
       const token = createHash("sha256").update(`${key}${video.assetId}${expires}`).digest("hex");
       return {
