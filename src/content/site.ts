@@ -53,6 +53,13 @@ export const booking = {
   },
 } as const;
 
+/**
+ * Our own Google OAuth client (Google Cloud project "chinmay-academy-website").
+ * A client ID is public by design: Google's button sends it from every visitor's
+ * browser. The client secret is not here; it lives only in Supabase.
+ */
+export const googleClientId = "390580056494-9v7khgaenp8287p0af5fpati7ddvlt30.apps.googleusercontent.com";
+
 /** Exams we coach for, offered one-on-one or in a small batch. */
 export const courseLinks = [
   { href: "/jee-coaching-in-vadodara", label: "JEE Main & Advanced", note: "IITs, NITs and IIITs" },

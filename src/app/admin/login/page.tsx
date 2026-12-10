@@ -4,8 +4,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { checkAdmin } from "@/lib/admin";
 import { googleSignInEnabled } from "@/lib/auth";
-import { signInWithGoogle } from "@/app/auth/actions";
-import { GoogleMark } from "@/components/ui/brand-icons";
+import { GoogleButton } from "@/components/auth/google-button";
 import { signOutAdmin } from "../actions";
 
 export const metadata: Metadata = { title: "Admin sign in", robots: { index: false, follow: false } };
@@ -49,16 +48,9 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
             Google sign-in is not switched on yet. Enable the Google provider in Supabase, then reload this page.
           </p>
         ) : (
-          <form action={signInWithGoogle} className="mt-8">
-            <input type="hidden" name="next" value="/admin" />
-            <button
-              type="submit"
-              className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 font-semibold text-ink transition hover:-translate-y-0.5"
-            >
-              <GoogleMark />
-              Continue with Google
-            </button>
-          </form>
+          <div className="mt-8">
+            <GoogleButton next="/admin" dark />
+          </div>
         )}
         <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-white/45">
           <ShieldCheck className="size-3.5" aria-hidden />

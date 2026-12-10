@@ -27,7 +27,8 @@ export const checkAdmin = cache(async (): Promise<Gate> => {
   const { data: claimData } = await supabase.auth.getClaims();
   const methods = ((claimData?.claims?.amr ?? []) as { method?: string }[]).map((a) => a.method);
   const google = user.identities?.some((i) => i.provider === "google");
-  if (!google || !methods.includes("oauth")) return { admin: null, reason: "not-google", email: user.email };
+  // "oauth" for the redirect flow; Google's own button (ID token) is recorded the same way or as "id_token".
+  if (!google || !methods.some((m) => m === "oauth" || m === "id_token")) return { admin: null, reason: "not-google", email: user.email };
 
   const { data: profile } = await supabaseAdmin().from("profiles").select("role, full_name").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") return { admin: null, reason: "not-admin", email: user.email };

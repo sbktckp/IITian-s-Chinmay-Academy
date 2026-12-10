@@ -59,8 +59,29 @@ async function siteOrigin() {
 }
 
 /**
- * Starts "Continue with Google" for students and admins alike. Google sends the
- * person to Supabase, Supabase to /auth/callback, and that page on to `next`.
+ * Finishes "Sign in with Google" from Google's own button. The browser gets a
+ * signed ID token straight from Google (so the account picker names our domain,
+ * not the Supabase project), and Supabase checks its signature, its audience
+ * (our client ID) and the nonce before it opens a session. The nonce ties the
+ * token to this one attempt, so a replayed token is refused. Who may open the
+ * admin panel is still decided on every request by checkAdmin, not here.
+ */
+export async function signInWithGoogleToken(credential: string, nonce: string, nextPath: string): Promise<AuthState> {
+  if (!supabaseConfigured) return { error: "Google sign-in is not available here." };
+  if (typeof credential !== "string" || credential.length > 4096 || credential.split(".").length !== 3)
+    return { error: "Google sign-in did not finish. Please try again." };
+  if (typeof nonce !== "string" || !/^[0-9a-f-]{36}$/.test(nonce)) return { error: "Google sign-in did not finish. Please try again." };
+
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
+  if (error) return { error: "Google sign-in did not finish. Please try again." };
+  redirect(safeNext(nextPath));
+}
+
+/**
+ * Fallback for "Continue with Google" when Google's button cannot load (a
+ * blocker, say). Google sends the person to Supabase, Supabase to
+ * /auth/callback, and that page on to `next`.
  */
 export async function signInWithGoogle(form: FormData) {
   const next = safeNext(form.get("next"));
