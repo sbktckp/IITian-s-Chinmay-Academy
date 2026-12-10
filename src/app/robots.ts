@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
 
-const privatePaths = ["/api/", "/dashboard", "/learn/", "/login"];
+const privatePaths = ["/api/", "/admin", "/auth/", "/dashboard", "/learn/", "/login"];
 
 /** Search and AI answer engines may read the public pages; they are named so the intent is explicit. */
 const crawlers = [

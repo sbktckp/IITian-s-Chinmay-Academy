@@ -11,5 +11,6 @@ export async function GET(request: Request) {
     const { error } = await (await supabaseServer()).auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(safeNext(url.searchParams.get("next")), url.origin));
   }
-  return NextResponse.redirect(new URL("/login?error=confirm", url.origin));
+  const toAdmin = url.searchParams.get("next")?.startsWith("/admin");
+  return NextResponse.redirect(new URL(toAdmin ? "/admin/login?error=google" : "/login?error=confirm", url.origin));
 }

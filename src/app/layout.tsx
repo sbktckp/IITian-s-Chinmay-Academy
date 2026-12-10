@@ -6,6 +6,7 @@ import { FloatingActions } from "@/components/layout/floating-actions";
 import { BookingNudge } from "@/components/motion/interactive";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { PublicOnly } from "@/components/layout/public-only";
 import { MotionProvider } from "@/components/motion/provider";
 import { JsonLd } from "@/components/ui/json-ld";
 import { site } from "@/content/site";
@@ -79,11 +80,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <style>{"[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"}</style>
         </noscript>
         <MotionProvider>
-          <Header />
+          <PublicOnly>
+            <Header />
+          </PublicOnly>
           <main id="main">{children}</main>
-          <Footer />
-          <FloatingActions />
-          <BookingNudge />
+          <PublicOnly>
+            <Footer />
+            <FloatingActions />
+            <BookingNudge />
+          </PublicOnly>
         </MotionProvider>
         <JsonLd data={organisation} />
         <JsonLd data={website} />
