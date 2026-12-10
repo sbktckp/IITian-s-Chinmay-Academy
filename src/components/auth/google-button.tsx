@@ -100,7 +100,9 @@ export function GoogleButton({ next, dark = false }: { next: string; dark?: bool
   }, [next, dark]);
 
   return (
-    <div style={{ colorScheme: dark ? "dark" : "light" }}>
+    // No color-scheme here: Google's button is an iframe, and a scheme that differs
+    // from the iframe's own makes the browser paint it an opaque white box.
+    <div>
       {status === "failed" ? (
         <form action={signInWithGoogle}>
           <input type="hidden" name="next" value={next} />
