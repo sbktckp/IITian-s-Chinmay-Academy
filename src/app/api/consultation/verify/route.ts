@@ -1,4 +1,5 @@
 import { findConsultation, markConsultationPaid, tokenMatches } from "@/lib/consultations";
+import { alertTeam } from "@/lib/notify";
 import { razorpayConfigured } from "@/lib/env";
 import { jsonError, readJson, sameOrigin } from "@/lib/http";
 import { fetchPayment, verifyCheckoutSignature } from "@/lib/razorpay";
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
       return jsonError("The payment did not go through. No money was taken.", 400);
     }
     await markConsultationPaid(orderId, paymentId);
+    if (booking.status === "created") {
+      alertTeam(`Consultancy paid (₹1,499) by ${booking.name}, ${booking.phone}. Waiting for them to choose a time on the website.`);
+    }
     return Response.json({ status: "paid" });
   } catch (error) {
     console.error("Consultation verification failed", error);

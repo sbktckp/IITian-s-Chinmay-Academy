@@ -1,7 +1,11 @@
 import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
+import { alertTeam, confirmToStudent } from "./notify";
 import { supabaseAdmin } from "./supabase/server";
+
+const prettyDate = (value: string) =>
+  new Date(`${value}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /** One paid academic consultancy, as stored by the server. */
 export type Consultation = {
@@ -110,6 +114,11 @@ export async function saveSlot(razorpayOrderId: string, slot: Slot) {
   });
   // The booking itself is saved; a failed copy into leads must not fail the student.
   if (leadError) console.error("Could not file consultation as a lead", leadError);
+
+  alertTeam(
+    `New paid consultancy (₹1,499): ${data.name}, ${data.phone}${data.student_class ? `, ${data.student_class}` : ""}${data.goal ? `, ${data.goal}` : ""}. Prefers ${prettyDate(slot.date)}, ${slot.time}, ${slot.mode}.${slot.notes ? ` Note: ${slot.notes}` : ""} Please confirm within 12 hours.`,
+  );
+  confirmToStudent(data.phone, data.name, prettyDate(slot.date), slot.time);
 
   const webhook = process.env.LEADS_WEBHOOK_URL;
   if (webhook) {

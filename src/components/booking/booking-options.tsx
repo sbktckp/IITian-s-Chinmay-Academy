@@ -382,6 +382,17 @@ function ConsultancyDialog({
               <ShieldCheck className="size-3.5" aria-hidden />
               Paid securely through Razorpay. You choose your date and time on the next step.
             </p>
+            <p className="text-center text-xs text-muted">
+              By paying you agree to our{" "}
+              <a href="/terms" target="_blank" className="underline">
+                terms
+              </a>{" "}
+              and{" "}
+              <a href="/refund-policy" target="_blank" className="underline">
+                refund policy
+              </a>
+              , and to calls and WhatsApp messages about this booking.
+            </p>
           </form>
         )}
 

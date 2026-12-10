@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { demoMode, supabaseConfigured } from "@/lib/env";
 import { jsonError, rateLimited, readJson, sameOrigin } from "@/lib/http";
+import { alertTeam } from "@/lib/notify";
 import { updateDb } from "@/lib/local-store";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import type { Lead } from "@/lib/types";
@@ -70,6 +71,8 @@ export async function POST(request: Request) {
       if (supabaseConfigured) after(() => forward().catch((e) => console.error("Lead webhook failed", e)));
       else await forward();
     }
+    const extra = Object.values(details).filter(Boolean).join(", ");
+    alertTeam(`New website enquiry: ${lead.name}, ${lead.phone}${lead.studentClass ? `, ${lead.studentClass}` : ""}${extra ? `. ${extra}` : ""}`);
   } catch (error) {
     console.error("Could not save lead", error);
     return jsonError("Something went wrong. Please call or WhatsApp us.", 500);

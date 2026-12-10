@@ -1,15 +1,13 @@
 import { PageHero } from "@/components/ui/section";
 import { site } from "@/content/site";
 
-export function LegalPage({ title, sections }: { title: string; sections: [string, string][] }) {
+export function LegalPage({ title, sections, updated = "10 December 2026" }: { title: string; sections: [string, string][]; updated?: string }) {
   return (
     <>
       <PageHero title={title} crumbs={[{ label: title }]} />
       <section className="section">
         <div className="container-x max-w-3xl">
-          <p className="mb-10 rounded-2xl border border-sun-400 bg-sun-100 px-5 py-4 text-sm">
-            <strong>Draft for the academy to review.</strong> This text is a starting point and has not been approved or legally checked.
-          </p>
+          <p className="mb-10 text-sm font-semibold text-muted">Last updated: {updated}</p>
           <div className="space-y-8">
             {sections.map(([heading, text]) => (
               <section key={heading}>
