@@ -1,5 +1,6 @@
 import { findOrder, fulfillOrder } from "@/lib/courses";
-import { razorpayEnv } from "@/lib/env";
+import { findConsultation, markConsultationPaid } from "@/lib/consultations";
+import { razorpayEnv, supabaseConfigured } from "@/lib/env";
 import { jsonError } from "@/lib/http";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 
@@ -29,8 +30,15 @@ export async function POST(request: Request) {
 
   try {
     const order = await findOrder(payment.order_id);
+    if (!order) {
+      // Not a course order: perhaps a paid consultancy booking.
+      const consultation = supabaseConfigured ? await findConsultation(payment.order_id) : null;
+      if (!consultation || consultation.amount_paise !== payment.amount) return Response.json({ ignored: true });
+      await markConsultationPaid(payment.order_id, payment.id);
+      return Response.json({ ok: true });
+    }
     // Orders created outside this site (payment links etc.) are acknowledged and skipped.
-    if (!order || order.amountPaise !== payment.amount) return Response.json({ ignored: true });
+    if (order.amountPaise !== payment.amount) return Response.json({ ignored: true });
     await fulfillOrder(payment.order_id, payment.id);
   } catch (error) {
     console.error("Webhook fulfilment failed", error);

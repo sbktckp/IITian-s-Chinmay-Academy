@@ -8,7 +8,7 @@ import { useState } from "react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { bookingHref, site, whatsappUrl } from "@/content/site";
 
-const message = "Hello! I'd like to book a free one-on-one session. Please share available slots.";
+const message = "Hello! I'd like to book a one-on-one session. Please share available slots.";
 
 /** Small and kept in the margin, so it never sits on top of the page's text. */
 function Bubble({ href, label, className, children }: { href: string; label: string; className: string; children: React.ReactNode }) {
@@ -34,6 +34,8 @@ export function FloatingActions() {
   useMotionValueEvent(scrollY, "change", (y) => setPast(y > 500));
   // Keep the video player unobstructed.
   if (pathname.startsWith("/learn")) return null;
+  // Course pages carry their own sticky buy bar on phones.
+  const salesPage = pathname.startsWith("/courses/");
 
   return (
     <>
@@ -53,7 +55,7 @@ export function FloatingActions() {
 
       <nav
         aria-label="Quick contact"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center gap-1.5 rounded-full bg-navy-950/90 p-1.5 text-sm font-semibold text-white shadow-lift backdrop-blur-xl sm:hidden"
+        className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 ${salesPage ? "hidden" : "flex"} items-center gap-1.5 rounded-full bg-navy-950/90 p-1.5 text-sm font-semibold text-white shadow-lift backdrop-blur-xl sm:hidden`}
       >
         <a href={`tel:${site.phone}`} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full">
           <Phone className="size-4" aria-hidden />

@@ -18,7 +18,9 @@ await db.exec(`
   -- Supabase grants table access to its API roles by default; row level security restricts it.
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 `);
-await db.exec(fs.readFileSync(path.join(root, "supabase/migrations/0001_init.sql"), "utf8"));
+for (const file of fs.readdirSync(path.join(root, "supabase/migrations")).sort()) {
+  await db.exec(fs.readFileSync(path.join(root, "supabase/migrations", file), "utf8"));
+}
 await db.exec(fs.readFileSync(path.join(root, "supabase/seed.sql"), "utf8"));
 await db.exec(fs.readFileSync(path.join(root, "supabase/seed.sql"), "utf8")); // must be repeatable
 
@@ -53,6 +55,11 @@ await db.query("update public.courses set published = true where id = $1", [cour
 
 for (const role of ["anon", "authenticated"]) {
   const sub = role === "anon" ? null : A;
+  check(`${role} cannot read consultations`, (await as(role, sub, "select * from public.consultations")).rows?.length === 0);
+  check(
+    `${role} cannot book a consultation directly`,
+    !!(await as(role, sub, "insert into public.consultations (name, phone, amount_paise, razorpay_order_id, access_token) values ('x','9',100,'o','t')")).error,
+  );
   check(`${role} cannot read video ids`, (await as(role, sub, "select * from public.lesson_videos")).rows?.length === 0);
   check(`${role} cannot insert leads directly`, !!(await as(role, sub, "insert into public.leads (source, name, phone) values ('contact','x','9')")).error);
   check(`${role} cannot grant themselves a course`, !!(await as(role, sub, "insert into public.enrollments (user_id, course_id) values ($1, $2)", [A, course])).error);

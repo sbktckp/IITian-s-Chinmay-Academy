@@ -33,9 +33,25 @@ export function whatsappUrl(message?: string) {
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
-/** The page every "book" button leads to, so the visitor always lands on the form. */
+/** The page every "book" button leads to, so the visitor always lands on the two booking options. */
 export const bookingHref = "/one-on-one-coaching#book";
-export const bookingLabel = "Book a free 1:1 session";
+export const bookingLabel = "Book a 1:1 session";
+
+/** The two ways to book a one-on-one session. */
+export const booking = {
+  discovery: {
+    minutes: 15,
+    /** Google Calendar appointment page: the student picks a slot there. */
+    url: "https://calendar.app.google/BQx5yBTxdpB25pKW7",
+  },
+  consultancy: {
+    pricePaise: 149900,
+    /** How soon the team promises to confirm the slot after it is sent. */
+    replyHours: 12,
+    timeWindows: ["Morning (9 am – 12 pm)", "Afternoon (12 – 4 pm)", "Evening (4 – 8 pm)"],
+    modes: ["Online (video call)", "At the centre (Vadodara)"],
+  },
+} as const;
 
 /** Exams we coach for, offered one-on-one or in a small batch. */
 export const courseLinks = [

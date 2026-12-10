@@ -7,11 +7,11 @@ import { Testimonials } from "@/components/sections/testimonials";
 export const metadata: Metadata = {
   title: "One-on-One JEE, NEET & Board Coaching in Vadodara",
   description:
-    "Personal one-on-one coaching and small, limited batches for JEE, NEET, Boards and Olympiads in Vadodara and online. Founded by an IIT Kharagpur alumnus. Book a free 1:1 session.",
+    "Personal one-on-one coaching and small, limited batches for JEE, NEET, Boards and Olympiads in Vadodara and online. Founded by an IIT Kharagpur alumnus. Book a free discovery call.",
   alternates: { canonical: "/" },
 };
 
-/** One story, one action: personal coaching, and a free session to try it. */
+/** One story, one action: personal coaching, and a free discovery call to try it. */
 export default function HomePage() {
   return (
     <>

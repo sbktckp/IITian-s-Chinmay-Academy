@@ -22,7 +22,7 @@ export default async function CoursesPage() {
 
   return (
     <>
-      <PageHero title="Recorded Course" intro="Self-paced sessions from our founder. Pay once and watch from your dashboard. Want a mentor of your own? Book a free one-on-one session." crumbs={[{ label: "Recorded Course" }]} />
+      <PageHero title="Recorded Course" intro="Self-paced sessions from our founder. Pay once and watch from your dashboard. Want a mentor of your own? Book a free 15-minute discovery call." crumbs={[{ label: "Recorded Course" }]} />
       <section className="section !pt-8">
         <div className="container-x">
           {demoMode && (

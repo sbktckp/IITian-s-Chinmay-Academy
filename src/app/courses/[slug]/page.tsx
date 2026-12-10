@@ -2,7 +2,10 @@ import { Check, Lock, PlayCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { notFound } from "next/navigation";
+import { StrateJeetPage } from "@/components/course-page/stratejeet";
 import { BuyButton } from "@/components/store/buy-button";
 import { JsonLd } from "@/components/ui/json-ld";
 import { PageHero } from "@/components/ui/section";
@@ -11,24 +14,40 @@ import { getUser } from "@/lib/auth";
 import { getCourse, getEnrolledCourseIds } from "@/lib/courses";
 import { rupees } from "@/lib/format";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ buy?: string }> };
+
+/** A course's share image, if one has been made: public/media/courses/<slug>-og.jpg (1200×630). */
+const shareImage = (slug: string) => {
+  const path = `/media/courses/${slug}-og.jpg`;
+  return existsSync(join(process.cwd(), "public", path)) ? path : null;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
   if (!course) return {};
+  const og = shareImage(course.slug);
+  const title = course.slug === "stratejeet" ? `StrateJEET: JEE Exam Strategy Session for ${rupees(course.pricePaise)}` : course.title;
   return {
-    title: course.title,
+    title,
     description: course.subtitle,
     alternates: { canonical: `/courses/${course.slug}` },
+    openGraph: {
+      title,
+      description: course.subtitle,
+      url: `/courses/${course.slug}`,
+      images: [og ? { url: og, width: 1200, height: 630, alt: course.title } : course.thumbnail],
+    },
+    twitter: { card: "summary_large_image", title, description: course.subtitle, images: [og ?? course.thumbnail] },
     robots: course.isSample ? { index: false } : undefined,
   };
 }
 
-export default async function CoursePage({ params }: Props) {
-  const [course, user] = await Promise.all([params.then((p) => getCourse(p.slug)), getUser()]);
+export default async function CoursePage({ params, searchParams }: Props) {
+  const [course, user, query] = await Promise.all([params.then((p) => getCourse(p.slug)), getUser(), searchParams]);
   if (!course) notFound();
   const owned = user ? (await getEnrolledCourseIds(user.id)).has(course.id) : false;
   const modules = Map.groupBy(course.lessons, (l) => l.module);
+  const autoBuy = query.buy === "1" && Boolean(user) && !owned;
 
   return (
     <>
@@ -40,7 +59,7 @@ export default async function CoursePage({ params }: Props) {
             name: course.title,
             description: course.description || course.subtitle,
             url: `${site.url}/courses/${course.slug}`,
-            image: `${site.url}${course.thumbnail}`,
+            image: `${site.url}${shareImage(course.slug) ?? course.thumbnail}`,
             inLanguage: "en-IN",
             provider: { "@type": "EducationalOrganization", name: site.name, url: site.url },
             offers: {
@@ -54,6 +73,10 @@ export default async function CoursePage({ params }: Props) {
           }}
         />
       )}
+      {course.slug === "stratejeet" ? (
+        <StrateJeetPage course={course} owned={owned} signedIn={Boolean(user)} autoBuy={autoBuy} />
+      ) : (
+      <>
       <PageHero
         title={course.title}
         intro={course.subtitle}
@@ -78,8 +101,9 @@ export default async function CoursePage({ params }: Props) {
                   <p className="mb-4 text-4xl font-semibold text-navy-900">{rupees(course.pricePaise)}</p>
                   <BuyButton
                     courseId={course.id}
+                    autoStart={autoBuy}
                     label={user ? "Buy course" : "Sign in to buy"}
-                    loginHref={user ? null : `/login?next=/courses/${course.slug}`}
+                    loginHref={user ? null : `/login?next=${encodeURIComponent(`/courses/${course.slug}?buy=1`)}`}
                   />
                   {course.isSample && <p className="mt-3 text-center text-xs text-muted">Sample listing with a placeholder price.</p>}
                 </>
@@ -153,6 +177,8 @@ export default async function CoursePage({ params }: Props) {
           </div>
         </div>
       </div>
+      </>
+      )}
     </>
   );
 }

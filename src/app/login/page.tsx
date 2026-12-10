@@ -12,15 +12,21 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const query = await searchParams;
   const next = safeNext(query.next);
   if (await getUser()) redirect(next);
+  // Arriving from a "Buy" button: say so, and checkout opens by itself after signing in.
+  const buying = next.startsWith("/courses/") && next.includes("buy=1");
 
   return (
     <section className="bg-paper pt-28 pb-20 sm:pt-32">
       <div className="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
         <PhotoFrame photo={photos.personal} priority className="hidden h-[40rem] lg:block" />
         <div className="mx-auto w-full max-w-md">
-          <p className="eyebrow">Your classroom, online</p>
-          <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">Student Login</h1>
-          <p className="mt-4 mb-8 text-lg text-muted">Sign in to buy courses and watch your lessons.</p>
+          <p className="eyebrow">{buying ? "One quick step" : "Your classroom, online"}</p>
+          <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">{buying ? "Sign in to buy" : "Student Login"}</h1>
+          <p className="mt-4 mb-8 text-lg text-muted">
+            {buying
+              ? "New here? Create a free account in seconds. Payment opens right after, and your course unlocks the moment you pay."
+              : "Sign in to buy courses and watch your lessons."}
+          </p>
         {demoMode && (
           <p className="mb-5 rounded-2xl border border-sun-400 bg-sun-100 px-5 py-4 text-sm">
             <strong>Demo mode:</strong> enter any email, no password needed. Real accounts start once Supabase is connected.
@@ -32,7 +38,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </p>
         )}
         {demoMode || supabaseConfigured ? (
-          <AuthForm next={next} demo={demoMode} />
+          <AuthForm next={next} demo={demoMode} signUpFirst={buying} />
         ) : (
           <p className="card p-8 text-center text-muted">Student accounts are not set up yet. Please contact the academy.</p>
         )}

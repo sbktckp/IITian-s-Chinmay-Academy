@@ -41,7 +41,7 @@ export function Header() {
   }, [open]);
 
   // Pages that open with the full-width film: the header is white over it until scrolled.
-  const dark = !raised && !open && (pathname === "/" || pathname === "/one-on-one-coaching");
+  const dark = !raised && !open && (pathname === "/" || pathname === "/one-on-one-coaching" || pathname === "/courses/stratejeet");
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
   const navClass = (active: boolean) => `relative py-2 text-[15px] font-medium transition ${dark ? (active ? "text-white" : "text-white/75 hover:text-white") : active ? "text-ink" : "text-ink/60 hover:text-ink"}`;
   const marker = (active: boolean) =>
@@ -130,7 +130,7 @@ export function Header() {
               Student login
             </Link>
             <Link href={bookingHref} className="btn-primary hidden sm:inline-flex">
-              Book free 1:1 session
+              Book a 1:1 session
             </Link>
             <button
               type="button"
@@ -180,7 +180,7 @@ export function Header() {
               </ul>
               <div className="mt-8 grid gap-3">
                 <Link href={bookingHref} className="btn-primary">
-                  Book free 1:1 session
+                  Book a 1:1 session
                 </Link>
                 <Link href="/dashboard" className="btn-outline">
                   Student login

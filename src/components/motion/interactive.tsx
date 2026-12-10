@@ -109,7 +109,7 @@ export function BookingNudge() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (pathname.startsWith("/learn") || pathname.startsWith("/dashboard") || pathname.startsWith("/login")) return;
+    if (pathname.startsWith("/learn") || pathname.startsWith("/dashboard") || pathname.startsWith("/login") || pathname.startsWith("/courses/")) return;
     if (sessionStorage.getItem("nudge-dismissed")) return;
     let formVisible = false;
     const form = document.getElementById("book");
@@ -138,7 +138,7 @@ export function BookingNudge() {
     <AnimatePresence>
       {show && (
         <m.aside
-          aria-label="Book a free session"
+          aria-label="Book a free discovery call"
           className="fixed bottom-5 left-5 z-30 hidden w-[22rem] overflow-hidden rounded-2xl bg-ink p-5 text-ivory shadow-lift sm:block"
           initial={{ opacity: 0, y: 40, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -152,9 +152,9 @@ export function BookingNudge() {
             <span className="size-2 animate-pulse rounded-full bg-flame-500" aria-hidden />
             Seats are limited
           </p>
-          <p className="mt-2 pr-6 font-display text-xl leading-snug font-semibold">Try a free one-on-one session before you decide.</p>
+          <p className="mt-2 pr-6 font-display text-xl leading-snug font-semibold">Start with a free 15-minute discovery call.</p>
           <Link href={bookingHref} onClick={dismiss} className="btn-primary mt-4 w-full">
-            Book my free session
+            See booking options
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </m.aside>

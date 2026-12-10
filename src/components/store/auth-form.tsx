@@ -4,8 +4,8 @@ import { LoaderCircle } from "lucide-react";
 import { useActionState, useState } from "react";
 import { authenticate, type AuthState } from "@/app/auth/actions";
 
-export function AuthForm({ next, demo }: { next: string; demo: boolean }) {
-  const [signingUp, setSigningUp] = useState(false);
+export function AuthForm({ next, demo, signUpFirst = false }: { next: string; demo: boolean; signUpFirst?: boolean }) {
+  const [signingUp, setSigningUp] = useState(signUpFirst);
   const [state, action, pending] = useActionState<AuthState, FormData>(authenticate, {});
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");

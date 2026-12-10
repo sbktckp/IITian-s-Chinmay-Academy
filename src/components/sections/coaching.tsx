@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Phone, PlayCircle, Users, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookingForm } from "@/components/forms/booking-form";
+import { BookingOptions } from "@/components/booking/booking-options";
 import { HeroBackdrop } from "@/components/home/hero-video";
 import { Counter, Scribble } from "@/components/motion/extras";
 import { Magnetic, ScrollLine, Spotlight } from "@/components/motion/interactive";
@@ -11,9 +11,9 @@ import { SplitText } from "@/components/motion/split-text";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { SectionHeading } from "@/components/ui/section";
 import people from "@/content/people.json";
-import { bookingHref, bookingLabel, courseLinks, site, whatsappUrl } from "@/content/site";
+import { booking, bookingHref, bookingLabel, courseLinks, site, whatsappUrl } from "@/content/site";
 
-const bookingMessage = "Hello! I'd like to book a free one-on-one session. Please share available slots.";
+const bookingMessage = "Hello! I'd like to book a one-on-one session. Please share available slots.";
 
 /** The two buttons every section ends with: book (primary) or talk on WhatsApp. */
 export function BookingCtas({ light = false, href = bookingHref }: { light?: boolean; href?: string }) {
@@ -153,7 +153,7 @@ export function Formats() {
             </ul>
             <div className="mt-10">
               <Link href={bookingHref} className="btn-primary min-h-14 px-8 text-base">
-                Book a free 1:1 session
+                Book a 1:1 session
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
@@ -205,7 +205,7 @@ export function Formats() {
 }
 
 const steps = [
-  ["Book a free session", "Fill a short form or message us. We call you within 24 hours to fix a time."],
+  ["Book a call", `Grab a free ${booking.discovery.minutes}-minute discovery call, or book the full academic consultancy and pick your time.`],
   ["Meet your mentor", "We find out where you stand, what you are aiming for and what is holding you back."],
   ["Get your personal plan", "One-on-one or a small batch, at the centre or online, at timings that suit you."],
 ];
@@ -260,14 +260,18 @@ export function ExamChips() {
 }
 
 export const coachingFaqs = [
-  ["Is the first session really free?", "Yes. The first session is free and there is no obligation to join afterwards."],
+  [
+    "What is the difference between the discovery call and the consultancy?",
+    `The discovery call is a free ${booking.discovery.minutes}-minute video call to get to know each other: you pick a slot on our calendar and that's it. The academic consultancy (₹1,499) is a full one-on-one session on the student's preparation, with a personal plan. You pay online, choose a preferred date and time, and our team confirms within ${booking.consultancy.replyHours} hours.`,
+  ],
+  ["Is the discovery call really free?", "Yes. It costs nothing and there is no obligation to join afterwards."],
   [
     "What is the difference between one-on-one and a small batch?",
     "One-on-one is just the student and a mentor, with a plan and timings made for them. A small batch is a classroom with deliberately limited seats, so each student still gets personal attention and doubt-solving.",
   ],
   ["Can my child study online?", "Yes. Both one-on-one coaching and batches are available online as well as at our centre on Vasna Road, Vadodara."],
   ["Which classes and exams do you cover?", "Classes 6 to 12 and droppers: JEE Main and Advanced, NEET, BITSAT, board exams (CBSE, GSEB, ICSE, IGCSE) and Olympiads."],
-  ["How do I know the fees and timings?", "They depend on the class, the subjects and the format you choose. We share them on the call after you book your free session."],
+  ["How do I know the fees and timings?", "They depend on the class, the subjects and the format you choose. We share them on your free discovery call."],
 ];
 
 export function Faq() {
@@ -295,36 +299,33 @@ export function Faq() {
 
 export function BookingBand() {
   return (
-    <section id="book" className="section relative scroll-mt-20 overflow-hidden bg-brand-700 text-white">
+    <section id="book" className="section relative scroll-mt-20 overflow-hidden bg-brand-700 text-white !pt-20 sm:!pt-24">
       <div aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0_43px,rgb(255_255_255/0.09)_43px_44px)]" />
-      <div className="container-x relative grid items-center gap-14 lg:grid-cols-[1fr_1.05fr]">
-        <div>
-          <p className="eyebrow !text-sun-400">Limited seats</p>
+      <div aria-hidden className="absolute -top-40 left-1/2 size-[40rem] -translate-x-1/2 rounded-full bg-brand-500/40 blur-3xl" />
+      <div className="container-x relative">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow !text-sun-400">Book a one-on-one session</p>
           <h2 className="mt-6 text-5xl leading-[0.98] font-semibold sm:text-7xl">
-            <SplitText text="Your first session is on us." />
+            <SplitText text="Two ways to start." />
           </h2>
-          <ul className="mt-8 space-y-3 text-lg text-white/80">
-            {["Meet a mentor one-on-one", "Find your strong and weak areas", "Leave with a clear plan, even if you don't join"].map((t) => (
-              <li key={t} className="flex gap-3">
-                <Check className="mt-1 size-5 shrink-0 text-sun-400" aria-hidden />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <a href={`tel:${site.phone}`} className="btn-ghost-light">
-              <Phone className="size-4" aria-hidden />
-              {site.phoneDisplay}
-            </a>
-            <a href={whatsappUrl(bookingMessage)} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
-              <WhatsAppIcon />
-              WhatsApp us
-            </a>
-          </div>
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-white/75">
+            A quick free call to get to know us, or a full consultancy that leaves you with a personal plan. Pick what suits you.
+          </p>
         </div>
-        <Reveal y={40}>
-          <BookingForm />
+        <Reveal y={40} className="mt-14">
+          <BookingOptions />
         </Reveal>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm text-white/70">
+          <span>Prefer to talk first?</span>
+          <a href={`tel:${site.phone}`} className="btn-ghost-light min-h-11 px-5 py-2">
+            <Phone className="size-4" aria-hidden />
+            {site.phoneDisplay}
+          </a>
+          <a href={whatsappUrl(bookingMessage)} target="_blank" rel="noopener noreferrer" className="btn-ghost-light min-h-11 px-5 py-2">
+            <WhatsAppIcon />
+            WhatsApp us
+          </a>
+        </div>
       </div>
     </section>
   );

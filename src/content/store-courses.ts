@@ -5,6 +5,22 @@
 import type { Course, LessonVideo } from "@/lib/types";
 
 export const sampleCourses: Course[] = [
+  // Demo copy of the live StrateJEET course (the real one lives in Supabase), so its
+  // sales page and checkout can be tried locally.
+  {
+    id: "44444444-4444-4444-8444-444444444444",
+    slug: "stratejeet",
+    title: "StrateJEET",
+    subtitle: "What to do in the exam and in the last few days of preparation",
+    description:
+      "StrateJEET is a strategy session from IITian's Chinmay Academy for JEE aspirants. It covers how to approach the exam paper and how to spend the last few days of preparation. Buy once and watch whenever you like, with lifetime access.",
+    pricePaise: 14900,
+    thumbnail: "/media/courses/stratejeet-card.webp",
+    category: "JEE",
+    highlights: [],
+    isSample: true,
+    lessons: [{ id: "a4444444-0000-4000-8000-000000000001", slug: "stratejeet", title: "StrateJEET", module: "Lessons", isPreview: false }],
+  },
   {
     id: "11111111-1111-4111-8111-111111111111",
     slug: "jee-physics-friction-and-rolling",
@@ -63,6 +79,7 @@ export const sampleCourses: Course[] = [
 
 /** Server-only lookup: lesson id -> video source. Never send this map to the browser. */
 export const sampleVideos: Record<string, LessonVideo> = {
+  "a4444444-0000-4000-8000-000000000001": { provider: "youtube", assetId: "kPt-9FJWmjw" },
   "a1111111-0000-4000-8000-000000000001": { provider: "youtube", assetId: "W_fOjtPB_wg" },
   "a1111111-0000-4000-8000-000000000002": { provider: "youtube", assetId: "hG8drFBh1fM" },
   "a1111111-0000-4000-8000-000000000003": { provider: "youtube", assetId: "EPhamLG6-pk" },

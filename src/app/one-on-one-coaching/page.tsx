@@ -5,9 +5,9 @@ import { Testimonials } from "@/components/sections/testimonials";
 import { JsonLd } from "@/components/ui/json-ld";
 
 export const metadata: Metadata = {
-  title: "One-on-One Coaching for JEE, NEET & Boards | Free First Session",
+  title: "One-on-One Coaching for JEE, NEET & Boards | Free Discovery Call",
   description:
-    "Personal one-on-one coaching in Vadodara and online for JEE, NEET, board exams and Olympiads. Your own mentor, your own plan, flexible timings. Book a free 1:1 session.",
+    "Personal one-on-one coaching in Vadodara and online for JEE, NEET, board exams and Olympiads. Your own mentor, your own plan, flexible timings. Book a free 15-minute discovery call or a full academic consultancy.",
   alternates: { canonical: "/one-on-one-coaching" },
 };
 
