@@ -311,7 +311,7 @@ export function StrateJeetPage(props: Props) {
             <figure className="relative overflow-hidden rounded-[2rem] bg-brand-700 p-8 sm:p-10">
               <div aria-hidden className="absolute -top-20 -right-20 size-64 rounded-full bg-sun-400/20 blur-2xl" />
               <div className="relative flex items-center gap-5">
-                <Image src="/media/people/asit.webp" alt="Asit Godbole" width={96} height={96} className="size-24 rounded-2xl object-cover ring-4 ring-white/15" />
+                <Image src="/media/people/asit-portrait.webp" alt="Asit Godbole" width={128} height={160} className="h-40 w-32 rounded-2xl object-cover object-top ring-4 ring-white/15" />
                 <figcaption>
                   <span className="block font-display text-2xl font-semibold">Asit Godbole</span>
                   <span className="text-white/70">Founder, IITian&apos;s Chinmay Academy</span>

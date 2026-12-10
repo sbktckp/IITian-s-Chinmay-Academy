@@ -43,9 +43,8 @@ export default function AboutPage() {
         <div className="container-x grid gap-14 lg:grid-cols-[22rem_1fr] lg:gap-24">
           <Reveal className="lg:sticky lg:top-28 lg:self-start">
             <figure className="mx-auto w-64 -rotate-2 bg-white p-4 pb-2 shadow-lift">
-              {/* The only founder photo on the old site is 150px wide, so it is shown small. */}
-              <div className="relative aspect-square">
-                <Image src="/media/people/asit.webp" alt="Mr. Asit Godbole, founder" fill sizes="224px" className="object-cover" />
+              <div className="relative aspect-[4/5]">
+                <Image src="/media/people/asit-portrait.webp" alt="Mr. Asit Godbole, founder" fill sizes="224px" className="object-cover object-top" />
               </div>
               <figcaption className="hand py-3 text-center text-4xl">Asit sir</figcaption>
             </figure>
