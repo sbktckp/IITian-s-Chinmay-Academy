@@ -1,37 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { CONSULTATION_STATUSES, LEAD_STATUSES } from "@/lib/admin-statuses";
 import { supabaseConfigured } from "@/lib/env";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-async function origin() {
-  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL;
-  if (fromEnv) return fromEnv.replace(/\/$/, "");
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-}
-
-/** Starts Google sign-in. Supabase sends the person back to /auth/callback, then to /admin. */
-export async function signInWithGoogle() {
-  if (!supabaseConfigured) redirect("/admin/login?error=unavailable");
-  const supabase = await supabaseServer();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: `${await origin()}/auth/callback?next=/admin`,
-      queryParams: { prompt: "select_account" },
-    },
-  });
-  if (error || !data.url) redirect("/admin/login?error=google");
-  redirect(data.url);
-}
 
 export async function signOutAdmin() {
   if (supabaseConfigured) await (await supabaseServer()).auth.signOut();

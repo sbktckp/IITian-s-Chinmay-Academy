@@ -2,7 +2,8 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useActionState, useState } from "react";
-import { authenticate, type AuthState } from "@/app/auth/actions";
+import { authenticate, signInWithGoogle, type AuthState } from "@/app/auth/actions";
+import { GoogleMark } from "@/components/ui/brand-icons";
 
 export function AuthForm({ next, demo, signUpFirst = false }: { next: string; demo: boolean; signUpFirst?: boolean }) {
   const [signingUp, setSigningUp] = useState(signUpFirst);
@@ -12,6 +13,23 @@ export function AuthForm({ next, demo, signUpFirst = false }: { next: string; de
 
   return (
     <div className="card p-6 sm:p-8">
+      {!demo && (
+        <>
+          <form action={signInWithGoogle}>
+            <input type="hidden" name="next" value={next} />
+            <button
+              type="submit"
+              className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-ink/15 bg-white px-6 py-3.5 font-semibold text-ink shadow-card transition hover:-translate-y-0.5 hover:border-ink/40"
+            >
+              <GoogleMark />
+              Continue with Google
+            </button>
+          </form>
+          <p className="my-6 flex items-center gap-3 text-xs font-semibold tracking-wider text-muted uppercase before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+            or use email
+          </p>
+        </>
+      )}
       {!demo && (
         <div className="mb-6 grid grid-cols-2 rounded-full bg-paper p-1" role="group" aria-label="Account">
           {[false, true].map((mode) => (

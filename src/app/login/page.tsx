@@ -24,12 +24,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">{buying ? "Sign in to buy" : "Student Login"}</h1>
           <p className="mt-4 mb-8 text-lg text-muted">
             {buying
-              ? "New here? Create a free account in seconds. Payment opens right after, and your course unlocks the moment you pay."
+              ? "Continue with Google, or create an account with your email. Payment opens right after, and your course unlocks the moment you pay."
               : "Sign in to buy courses and watch your lessons."}
           </p>
         {demoMode && (
           <p className="mb-5 rounded-2xl border border-sun-400 bg-sun-100 px-5 py-4 text-sm">
             <strong>Demo mode:</strong> enter any email, no password needed. Real accounts start once Supabase is connected.
+          </p>
+        )}
+        {query.error === "google" && (
+          <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            Google sign-in did not finish. Please try again.
           </p>
         )}
         {query.error === "confirm" && (

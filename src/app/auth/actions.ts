@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DEMO_COOKIE, safeNext } from "@/lib/auth";
 import { demoMode, supabaseConfigured } from "@/lib/env";
@@ -49,4 +49,31 @@ export async function signOut() {
   if (supabaseConfigured) await (await supabaseServer()).auth.signOut();
   (await cookies()).delete(DEMO_COOKIE);
   redirect("/");
+}
+
+async function siteOrigin() {
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL;
+  if (fromEnv) return fromEnv.replace(/\/$/, "");
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+}
+
+/**
+ * Starts "Continue with Google" for students and admins alike. Google sends the
+ * person to Supabase, Supabase to /auth/callback, and that page on to `next`.
+ */
+export async function signInWithGoogle(form: FormData) {
+  const next = safeNext(form.get("next"));
+  const failed = next.startsWith("/admin") ? "/admin/login?error=google" : `/login?error=google&next=${encodeURIComponent(next)}`;
+  if (!supabaseConfigured) redirect(failed);
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  if (error || !data.url) redirect(failed);
+  redirect(data.url);
 }
