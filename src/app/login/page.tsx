@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { PhotoFrame } from "@/components/motion/media";
 import { AuthForm } from "@/components/store/auth-form";
 import { photos } from "@/content/photos";
-import { getUser, safeNext } from "@/lib/auth";
+import { getUser, googleSignInEnabled, safeNext } from "@/lib/auth";
 import { demoMode, supabaseConfigured } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Student Login", robots: { index: false } };
@@ -12,6 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const query = await searchParams;
   const next = safeNext(query.next);
   if (await getUser()) redirect(next);
+  const google = await googleSignInEnabled();
   // Arriving from a "Buy" button: say so, and checkout opens by itself after signing in.
   const buying = next.startsWith("/courses/") && next.includes("buy=1");
 
@@ -24,7 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">{buying ? "Sign in to buy" : "Student Login"}</h1>
           <p className="mt-4 mb-8 text-lg text-muted">
             {buying
-              ? "Continue with Google, or create an account with your email. Payment opens right after, and your course unlocks the moment you pay."
+              ? `${google ? "Continue with Google, or create an account with your email." : "New here? Create a free account in seconds."} Payment opens right after, and your course unlocks the moment you pay.`
               : "Sign in to buy courses and watch your lessons."}
           </p>
         {demoMode && (
@@ -43,7 +44,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </p>
         )}
         {demoMode || supabaseConfigured ? (
-          <AuthForm next={next} demo={demoMode} signUpFirst={buying} />
+          <AuthForm next={next} demo={demoMode} google={google} signUpFirst={buying} />
         ) : (
           <p className="card p-8 text-center text-muted">Student accounts are not set up yet. Please contact the academy.</p>
         )}

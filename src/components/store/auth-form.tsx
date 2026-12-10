@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import { authenticate, signInWithGoogle, type AuthState } from "@/app/auth/actions";
 import { GoogleMark } from "@/components/ui/brand-icons";
 
-export function AuthForm({ next, demo, signUpFirst = false }: { next: string; demo: boolean; signUpFirst?: boolean }) {
+export function AuthForm({ next, demo, google = false, signUpFirst = false }: { next: string; demo: boolean; google?: boolean; signUpFirst?: boolean }) {
   const [signingUp, setSigningUp] = useState(signUpFirst);
   const [state, action, pending] = useActionState<AuthState, FormData>(authenticate, {});
   const [email, setEmail] = useState("");
@@ -13,7 +13,7 @@ export function AuthForm({ next, demo, signUpFirst = false }: { next: string; de
 
   return (
     <div className="card p-6 sm:p-8">
-      {!demo && (
+      {!demo && google && (
         <>
           <form action={signInWithGoogle}>
             <input type="hidden" name="next" value={next} />

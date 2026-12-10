@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { checkAdmin } from "@/lib/admin";
+import { googleSignInEnabled } from "@/lib/auth";
 import { signInWithGoogle } from "@/app/auth/actions";
 import { GoogleMark } from "@/components/ui/brand-icons";
 import { signOutAdmin } from "../actions";
@@ -18,7 +19,7 @@ const errors: Record<string, string> = {
 export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const gate = await checkAdmin();
   if (gate.admin) redirect("/admin");
-  const { error } = await searchParams;
+  const [{ error }, google] = await Promise.all([searchParams, googleSignInEnabled()]);
   const signedInElsewhere = !gate.admin && (gate.reason === "not-admin" || gate.reason === "not-google");
 
   return (
@@ -43,6 +44,10 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
               </button>
             </form>
           </div>
+        ) : !google ? (
+          <p className="mt-8 rounded-2xl bg-white/5 p-6 text-sm text-white/80 ring-1 ring-white/10">
+            Google sign-in is not switched on yet. Enable the Google provider in Supabase, then reload this page.
+          </p>
         ) : (
           <form action={signInWithGoogle} className="mt-8">
             <input type="hidden" name="next" value="/admin" />
