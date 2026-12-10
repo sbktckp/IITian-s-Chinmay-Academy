@@ -21,3 +21,6 @@ _archive/
 
 # Written by `next dev` for AI coding agents; kept local only.
 AGENTS.md
+
+# Google OAuth client downloads hold the client secret
+client_secret_*.json
