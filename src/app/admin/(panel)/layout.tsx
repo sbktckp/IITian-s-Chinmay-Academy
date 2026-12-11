@@ -15,9 +15,11 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   // Each page also checks for itself: a layout alone is not a security boundary.
   const admin = await requireAdmin();
   const db = supabaseAdmin();
-  const [consultations, leads] = await Promise.all([
+  const [consultations, leads, work] = await Promise.all([
     db.from("consultations").select("id", { count: "exact", head: true }).eq("status", "paid").eq("team_status", "new"),
     db.from("leads").select("id", { count: "exact", head: true }).eq("status", "new").neq("source", "consultation"),
+    // New requests and items waiting on the academy.
+    db.from("work_items").select("id", { count: "exact", head: true }).in("status", ["requested", "needs_input"]),
   ]);
 
   return (
@@ -30,7 +32,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <span className="text-[11px] font-semibold tracking-[0.3em] text-sun-400 uppercase">Admin</span>
           </span>
         </Link>
-        <AdminNav counts={{ "/admin/consultations": consultations.count ?? 0, "/admin/enquiries": leads.count ?? 0 }} />
+        <AdminNav counts={{ "/admin/consultations": consultations.count ?? 0, "/admin/enquiries": leads.count ?? 0, "/admin/work": work.count ?? 0 }} />
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4 lg:mt-auto lg:block">
           <div className="min-w-0">
             <p className="truncate px-2 text-sm font-semibold">{admin.name}</p>

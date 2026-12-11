@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ExternalLink, GraduationCap, Inbox, LayoutDashboard, ShoppingBag, Users } from "lucide-react";
+import { CalendarDays, ClipboardList, ExternalLink, GraduationCap, Inbox, LayoutDashboard, ShoppingBag, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/enquiries", label: "Enquiries", Icon: Inbox },
   { href: "/admin/sales", label: "Course sales", Icon: ShoppingBag },
   { href: "/admin/students", label: "Students", Icon: Users },
+  { href: "/admin/work", label: "Work board", Icon: ClipboardList },
 ];
 
 export function AdminNav({ counts }: { counts: Record<string, number> }) {

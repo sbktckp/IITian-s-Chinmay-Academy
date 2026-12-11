@@ -60,6 +60,9 @@ for (const role of ["anon", "authenticated"]) {
     `${role} cannot book a consultation directly`,
     !!(await as(role, sub, "insert into public.consultations (name, phone, amount_paise, razorpay_order_id, access_token) values ('x','9',100,'o','t')")).error,
   );
+  check(`${role} cannot read the work board`, (await as(role, sub, "select * from public.work_items")).rows?.length === 0);
+  check(`${role} cannot read work updates`, (await as(role, sub, "select * from public.work_updates")).rows?.length === 0);
+  check(`${role} cannot add work directly`, !!(await as(role, sub, "insert into public.work_items (track, title) values ('tech','x')")).error);
   check(`${role} cannot read video ids`, (await as(role, sub, "select * from public.lesson_videos")).rows?.length === 0);
   check(`${role} cannot insert leads directly`, !!(await as(role, sub, "insert into public.leads (source, name, phone) values ('contact','x','9')")).error);
   check(`${role} cannot grant themselves a course`, !!(await as(role, sub, "insert into public.enrollments (user_id, course_id) values ($1, $2)", [A, course])).error);
@@ -91,6 +94,15 @@ check("timed access sets an expiry", Number(days) === 30, `${days} days`);
 check("student can edit own name", (await as("authenticated", A, "update public.profiles set full_name = 'New' returning id")).rows?.length === 1);
 check("student cannot make themselves admin", !!(await as("authenticated", A, "update public.profiles set role = 'admin'")).error);
 check("removed lead source is rejected", !!(await as("service_role", null, "insert into public.leads (source, name, phone) values ('enroll','x','9')")).error);
+
+const work = await as("service_role", null, "insert into public.work_items (track, title, tags) values ('tech', 'Fix the footer', '{Bug}') returning id, status");
+check("server can raise a work item", work.rows?.[0]?.status === "requested", work.error);
+check("unknown work status is rejected", !!(await as("service_role", null, "update public.work_items set status = 'shipped'")).error);
+check("unknown track is rejected", !!(await as("service_role", null, "insert into public.work_items (track, title) values ('ops','x')")).error);
+check("empty title is rejected", !!(await as("service_role", null, "insert into public.work_items (track, title) values ('tech','')")).error);
+await as("service_role", null, "insert into public.work_updates (item_id, kind, body) values ($1, 'comment', 'On it')", [work.rows[0].id]);
+await as("service_role", null, "delete from public.work_items where id = $1", [work.rows[0].id]);
+check("deleting an item removes its timeline", (await db.query("select count(*)::int as n from public.work_updates")).rows[0].n === 0);
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
 process.exit(failed ? 1 : 0);

@@ -1,6 +1,7 @@
 import "server-only";
 import { requireAdmin } from "./admin";
 import { supabaseAdmin } from "./supabase/server";
+import type { WorkItem, WorkUpdate } from "./work";
 
 // Every reader checks the admin first, so none of them can be called without it.
 
@@ -139,4 +140,40 @@ export async function getStudents() {
       role: roles.get(id)?.role ?? "student",
     }))
     .sort((a, b) => b.joined.localeCompare(a.joined)) as StudentRow[];
+}
+
+const WORK_FIELDS = "id, track, title, details, tags, priority, status, needed_by, due_date, created_by_name, created_at, updated_at, completed_at";
+
+/** Every work item with its latest update, newest activity first. */
+export async function getWorkItems() {
+  await requireAdmin();
+  const db = supabaseAdmin();
+  const { data, error } = await db.from("work_items").select(WORK_FIELDS).order("updated_at", { ascending: false }).limit(1000);
+  if (error) throw new Error(`Could not load the work board: ${error.message}`);
+  const items = data as WorkItem[];
+  const latest = new Map<string, WorkUpdate>();
+  if (items.length) {
+    const { data: updates, error: updatesError } = await db
+      .from("work_updates")
+      .select("id, item_id, author_name, kind, value, body, created_at")
+      .in("item_id", items.map((i) => i.id))
+      .neq("kind", "created")
+      .order("created_at", { ascending: false })
+      .limit(3000);
+    if (updatesError) throw new Error(`Could not load updates: ${updatesError.message}`);
+    for (const u of updates as WorkUpdate[]) if (!latest.has(u.item_id)) latest.set(u.item_id, u);
+  }
+  return items.map((item) => ({ ...item, latest: latest.get(item.id) ?? null }));
+}
+
+export async function getWorkItem(id: string) {
+  await requireAdmin();
+  const db = supabaseAdmin();
+  const [item, updates] = await Promise.all([
+    db.from("work_items").select(WORK_FIELDS).eq("id", id).maybeSingle(),
+    db.from("work_updates").select("id, item_id, author_name, kind, value, body, created_at").eq("item_id", id).order("created_at", { ascending: false }),
+  ]);
+  if (item.error) throw new Error(`Could not load the item: ${item.error.message}`);
+  if (updates.error) throw new Error(`Could not load updates: ${updates.error.message}`);
+  return item.data ? { item: item.data as WorkItem, updates: updates.data as WorkUpdate[] } : null;
 }
