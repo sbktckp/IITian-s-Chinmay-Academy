@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OpenOnScroll } from "@/components/motion/immersive";
 import { BookingBand, CoachingHero, Faq, Formats, HowItWorks, coachingFaqs } from "@/components/sections/coaching";
 import { StarStudents } from "@/components/sections/people";
 import { Testimonials } from "@/components/sections/testimonials";
@@ -23,7 +24,9 @@ export default function OneOnOnePage() {
         }}
       />
       <CoachingHero onPage />
-      <BookingBand />
+      <OpenOnScroll>
+        <BookingBand />
+      </OpenOnScroll>
       <Formats />
       <HowItWorks />
       <StarStudents />

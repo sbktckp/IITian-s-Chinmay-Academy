@@ -3,6 +3,7 @@ import { Caveat, Instrument_Sans, Schibsted_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/layout/analytics";
 import { FloatingActions } from "@/components/layout/floating-actions";
+import { SiteMotion } from "@/components/motion/immersive";
 import { BookingNudge } from "@/components/motion/interactive";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <FloatingActions />
             <BookingNudge />
           </PublicOnly>
+          <SiteMotion />
         </MotionProvider>
         <JsonLd data={organisation} />
         <JsonLd data={website} />

@@ -14,6 +14,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { Scribble } from "@/components/motion/extras";
+import { Aurora, MouseDepth, OpenOnScroll } from "@/components/motion/immersive";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
 import { BuyButton } from "@/components/store/buy-button";
@@ -161,8 +162,7 @@ export function StrateJeetPage(props: Props) {
       {/* 1. Hero */}
       <section className="relative isolate overflow-hidden bg-navy-950 pt-28 pb-16 text-white sm:pt-32 sm:pb-20">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(255_255_255/0.045)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.045)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <div aria-hidden className="absolute -top-32 -left-32 -z-10 size-[34rem] animate-breathe rounded-full bg-brand-600/40 blur-3xl" />
-        <div aria-hidden className="absolute -right-24 bottom-0 -z-10 size-[28rem] animate-breathe rounded-full bg-flame-500/25 blur-3xl [animation-delay:-2.5s]" />
+        <Aurora tone="dark" />
 
         <div className="container-x grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
           <div>
@@ -211,7 +211,9 @@ export function StrateJeetPage(props: Props) {
           </div>
 
           <div className="relative mx-auto w-full max-w-[22rem] animate-enter [animation-delay:250ms] sm:max-w-[26rem] lg:max-w-[28rem]">
-            <Stopwatch />
+            <MouseDepth depth={14}>
+              <Stopwatch />
+            </MouseDepth>
             {[
               ["How to attempt the paper", "-left-4 top-[30%] sm:-left-12"],
               ["Planning the final days", "-right-2 top-[58%] sm:-right-10 [animation-delay:-2s]"],
@@ -219,7 +221,7 @@ export function StrateJeetPage(props: Props) {
             ].map(([label, pos]) => (
               <span
                 key={label}
-                className={`absolute flex animate-[float_6s_ease-in-out_infinite] items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-bold whitespace-nowrap text-ink shadow-lift ${pos}`}
+                className={`absolute z-10 flex animate-[float_6s_ease-in-out_infinite] items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-bold whitespace-nowrap text-ink shadow-lift ${pos}`}
               >
                 <Check className="size-4 text-flame-600" strokeWidth={3} aria-hidden />
                 {label}
@@ -425,6 +427,7 @@ export function StrateJeetPage(props: Props) {
       </section>
 
       {/* 7. Final push + the next step up */}
+      <OpenOnScroll>
       <section className="relative isolate overflow-hidden bg-navy-950 py-24 text-white sm:py-32">
         <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-[44rem] -translate-x-1/2 -translate-y-1/2 animate-breathe rounded-full bg-brand-600/35 blur-3xl" />
         <div className="container-x text-center">
@@ -452,6 +455,7 @@ export function StrateJeetPage(props: Props) {
           </Link>
         </div>
       </section>
+      </OpenOnScroll>
 
       {!owned && (
         <StickyBuyBar title={course.title} price={price}>

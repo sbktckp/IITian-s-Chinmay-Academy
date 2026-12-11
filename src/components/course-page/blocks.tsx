@@ -1,11 +1,13 @@
-import { ArrowDownRight, Check, Phone, type LucideIcon } from "lucide-react";
+import { ArrowDownRight, Check, ClipboardList, Phone, Rocket, UserCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Scribble } from "@/components/motion/extras";
+import { Aurora, MouseDepth, OpenOnScroll } from "@/components/motion/immersive";
+import { Magnetic } from "@/components/motion/interactive";
 import { PhotoFrame } from "@/components/motion/media";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { Journey, JourneyEnd } from "@/components/sections/journey";
 import { SectionHeading } from "@/components/ui/section";
 import type { Photo as PhotoData } from "@/content/photos";
 import { site, whatsappUrl } from "@/content/site";
@@ -26,7 +28,8 @@ export function ProgrammeHero({
   children: ReactNode;
 }) {
   return (
-    <section className="overflow-hidden bg-paper pt-32 pb-16 sm:pt-44 sm:pb-24">
+    <section className="relative isolate overflow-hidden bg-paper pt-32 pb-16 sm:pt-44 sm:pb-24">
+      <Aurora />
       <div className="container-x">
         <p className="eyebrow animate-enter">{tag}</p>
         <h1 className="mt-7 max-w-6xl text-5xl leading-[0.98] font-semibold sm:text-7xl lg:text-[5.6rem]">
@@ -37,9 +40,11 @@ export function ProgrammeHero({
           <div className="animate-enter [animation-delay:300ms]">
             <div className="space-y-5 text-[17px] leading-8 text-muted [&_strong]:font-semibold [&_strong]:text-ink">{children}</div>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn-primary min-h-14 px-8">
-                Enquire Now
-              </Link>
+              <Magnetic>
+                <Link href="/contact" className="btn-primary min-h-14 px-8">
+                  Enquire Now
+                </Link>
+              </Magnetic>
               <a href={`tel:${site.phone}`} className="btn-outline min-h-14">
                 <Phone className="size-4" aria-hidden />
                 {site.phoneDisplay}
@@ -61,11 +66,15 @@ export function ProgrammeHero({
           </div>
 
           <div className="relative pb-24 sm:pb-40">
-            <PhotoFrame photo={images[0]} priority className="ml-auto aspect-[4/3] w-[92%]" sizes="(min-width:1024px) 640px, 92vw" />
-            <figure className="absolute bottom-0 left-0 w-[54%] -rotate-3 bg-white p-3 pb-1 shadow-lift">
-              <PhotoFrame photo={images[1]} delay={0.35} drift={3} className="aspect-square !rounded-none" sizes="(min-width:1024px) 340px, 54vw" />
-              <figcaption className="hand py-2 text-center text-2xl sm:text-3xl">{images[1].caption}</figcaption>
-            </figure>
+            <MouseDepth depth={10}>
+              <PhotoFrame photo={images[0]} priority className="ml-auto aspect-[4/3] w-[92%]" sizes="(min-width:1024px) 640px, 92vw" />
+            </MouseDepth>
+            <MouseDepth depth={-26} className="absolute bottom-0 left-0 w-[54%]">
+              <figure className="-rotate-3 bg-white p-3 pb-1 shadow-lift transition duration-700 ease-out-expo hover:rotate-0">
+                <PhotoFrame photo={images[1]} delay={0.35} drift={3} className="aspect-square !rounded-none" sizes="(min-width:1024px) 340px, 54vw" />
+                <figcaption className="hand py-2 text-center text-2xl sm:text-3xl">{images[1].caption}</figcaption>
+              </figure>
+            </MouseDepth>
           </div>
         </div>
       </div>
@@ -147,35 +156,46 @@ export function CheckList({ items }: { items: ReactNode[] }) {
   );
 }
 
+const steps = [
+  { title: "Tell us about your child", text: "Fill out the registration form with your child’s academic requirements.", Icon: ClipboardList },
+  { title: "Meet the right mentor", text: "We match you with an experienced IITian tutor best suited to your child’s preparation.", Icon: UserCheck },
+  { title: "Start learning", text: "Schedule sessions and begin focused, one-to-one learning.", Icon: Rocket },
+];
+
 export function Steps({ intro }: { intro: ReactNode }) {
-  const steps = [
-    ["Tell us about your child", "Fill out the registration form with your child’s academic requirements."],
-    ["Meet the right mentor", "We match you with an experienced IITian tutor best suited to your child’s preparation."],
-    ["Start learning", "Schedule sessions and begin focused, one-to-one learning."],
-  ];
   return (
-    <section id="how" className="section bg-paper">
-      <div className="container-x">
-        <SectionHeading eyebrow="Getting started" title="How It Works" intro={intro} />
-        <ol className="mt-20 grid gap-14 md:grid-cols-3 md:gap-8">
-          {steps.map(([title, text], i) => (
-            <Reveal as="li" key={title} delay={i * 0.18} className="relative text-center">
-              <span className="block font-display text-[8rem] leading-none font-semibold text-transparent [-webkit-text-stroke:1.5px_var(--color-brand-700)]">
-                {i + 1}
-              </span>
-              {i < 2 && <Scribble shape="arrow" delay={0.6 + i * 0.3} className="absolute top-8 -right-8 hidden h-12 w-20 -rotate-45 text-flame-500 md:block" />}
-              <h3 className="mt-6 text-3xl font-semibold">{title}</h3>
-              <p className="mx-auto mt-3 max-w-xs leading-7 text-muted">{text}</p>
-            </Reveal>
-          ))}
-        </ol>
-      </div>
-    </section>
+    <Journey
+      id="how"
+      eyebrow="Getting started"
+      title={
+        <>
+          How it <span className="text-sun-400">works.</span>
+        </>
+      }
+      intro={intro}
+      steps={steps}
+      end={
+        <JourneyEnd>
+          <div className="flex flex-wrap gap-3">
+            <Magnetic>
+              <Link href="/contact" className="btn-primary min-h-14 px-8 text-base">
+                Enquire Now
+              </Link>
+            </Magnetic>
+            <a href={`tel:${site.phone}`} className="btn-ghost-light min-h-14">
+              <Phone className="size-4" aria-hidden />
+              {site.phoneDisplay}
+            </a>
+          </div>
+        </JourneyEnd>
+      }
+    />
   );
 }
 
 export function CallBox({ text }: { text: string }) {
   return (
+    <OpenOnScroll>
     <section className="section bg-brand-700 text-center text-white">
       <div className="container-x">
         <h2 className="text-6xl leading-none font-semibold sm:text-[7.5rem]">
@@ -184,10 +204,12 @@ export function CallBox({ text }: { text: string }) {
         <Reveal delay={0.2}>
           <p className="mx-auto mt-8 max-w-xl text-lg leading-8 text-white/75">{text}</p>
           <div className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a href={`tel:${site.phone}`} className="btn min-h-16 bg-ivory px-10 text-lg text-ink hover:bg-sun-400">
-              <Phone className="size-5" aria-hidden />
-              {site.phoneDisplay}
-            </a>
+            <Magnetic strength={0.35}>
+              <a href={`tel:${site.phone}`} className="btn min-h-16 bg-ivory px-10 text-lg text-ink hover:bg-sun-400">
+                <Phone className="size-5" aria-hidden />
+                {site.phoneDisplay}
+              </a>
+            </Magnetic>
             <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn-ghost-light min-h-16 px-8">
               <WhatsAppIcon />
               Chat on WhatsApp
@@ -196,5 +218,6 @@ export function CallBox({ text }: { text: string }) {
         </Reveal>
       </div>
     </section>
+    </OpenOnScroll>
   );
 }

@@ -1,15 +1,18 @@
-import { ArrowRight, Check, Phone, PlayCircle, Users, UserRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, MessagesSquare, Phone, PhoneCall, PlayCircle, Route, Users, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookingOptions } from "@/components/booking/booking-options";
 import { HeroBackdrop } from "@/components/home/hero-video";
+import { HeroFade, HeroStage, KineticType } from "@/components/motion/immersive";
 import { Counter, Scribble } from "@/components/motion/extras";
-import { Magnetic, ScrollLine, Spotlight } from "@/components/motion/interactive";
+import { Magnetic, Spotlight } from "@/components/motion/interactive";
 import { VelocityMarquee } from "@/components/motion/velocity-marquee";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
-import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { WhatsAppIcon, YouTubeIcon } from "@/components/ui/brand-icons";
+import { Journey, JourneyEnd } from "@/components/sections/journey";
 import { SectionHeading } from "@/components/ui/section";
+import { documentary } from "@/content/media";
 import people from "@/content/people.json";
 import { booking, bookingHref, bookingLabel, courseLinks, site, stratejeet, whatsappUrl } from "@/content/site";
 
@@ -86,12 +89,13 @@ function StrateJeetHeroCopy() {
 
 export function CoachingHero({ onPage = false, variant = "coaching" }: { onPage?: boolean; variant?: "coaching" | "stratejeet" }) {
   return (
-    <section className="overflow-hidden bg-paper pb-16 sm:pb-20">
-      {/* The film plays full width behind the headline; the header turns white over it. */}
-      <div className="relative isolate flex min-h-[100svh] items-end pt-32 pb-24 text-white sm:items-center sm:pb-28">
+    <section className="overflow-clip bg-paper pb-16 sm:pb-20">
+      {/* The film plays full width behind the headline; the header turns white over it. It is pinned and shrinks away as you scroll. */}
+      <HeroStage>
+      <div className="relative isolate flex h-full min-h-[100svh] items-end pt-32 pb-24 text-white sm:items-center sm:pb-28">
         <HeroBackdrop soundOnFirstTap={variant === "stratejeet"} />
         <div className="container-x">
-          <div className="max-w-3xl">
+          <HeroFade className="max-w-3xl">
             {variant === "stratejeet" ? (
               <StrateJeetHeroCopy />
             ) : (
@@ -129,10 +133,28 @@ export function CoachingHero({ onPage = false, variant = "coaching" }: { onPage?
                 Or call {site.phoneDisplay}
               </a>
             </div>
-          </div>
+          </HeroFade>
         </div>
       </div>
-      <div className="h-12 sm:h-16" />
+      </HeroStage>
+      {/* The film above is a short loop: send anyone curious to the full documentary on YouTube. */}
+      <div className="container-x pt-6 pb-8 sm:pt-8 sm:pb-12">
+        <a
+          href={`https://www.youtube.com/watch?v=${documentary.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group inline-flex items-center gap-4 rounded-full border border-ink/10 bg-white py-2 pr-5 pl-2 shadow-sm transition hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-md sm:gap-5 sm:pr-7"
+        >
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#ff0000] text-white transition group-hover:scale-110 sm:size-14">
+            <YouTubeIcon className="size-5 sm:size-6" />
+          </span>
+          <span className="leading-snug">
+            <span className="block text-xs text-muted sm:text-sm">The film above is from our documentary</span>
+            <span className="block font-display text-base font-semibold text-ink sm:text-lg">Watch &ldquo;A Class Apart&rdquo; in full on YouTube</span>
+          </span>
+          <ArrowUpRight className="size-5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" aria-hidden />
+        </a>
+      </div>
       <div className="container-x">
         <ul className="grid grid-cols-2 gap-y-8 border-t border-ink/15 pt-8 lg:grid-cols-4">
           {proof.map((p) => (
@@ -250,30 +272,42 @@ export function Formats() {
 }
 
 const steps = [
-  ["Book a call", `Grab a free ${booking.discovery.minutes}-minute discovery call, or book the full academic consultancy and pick your time.`],
-  ["Meet your mentor", "We find out where you stand, what you are aiming for and what is holding you back."],
-  ["Get your personal plan", "One-on-one or a small batch, at the centre or online, at timings that suit you."],
+  { title: "Book a call", text: `Grab a free ${booking.discovery.minutes}-minute discovery call, or book the full academic consultancy and pick your time.`, Icon: PhoneCall },
+  { title: "Meet your mentor", text: "We find out where you stand, what you are aiming for and what is holding you back.", Icon: MessagesSquare },
+  { title: "Get your personal plan", text: "One-on-one or a small batch, at the centre or online, at timings that suit you.", Icon: Route },
 ];
 
+/** How it works, as a sideways journey through the three steps, ending on the booking buttons. */
 export function HowItWorks() {
   return (
-    <section className="section bg-ink text-ivory">
-      <div className="container-x">
-        <SectionHeading light eyebrow="How it works" title="Three steps to your first class." />
-        <ScrollLine className="mt-16 hidden md:block" />
-        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-          {steps.map(([title, text], i) => (
-            <Reveal as="li" key={title} delay={i * 0.15} className="group border-t border-white/20 pt-8 md:border-t-0 md:pt-0">
-              <span className="font-display text-6xl font-semibold text-transparent transition-colors duration-500 [-webkit-text-stroke:1.5px_var(--color-sun-400)] group-hover:text-sun-400">{i + 1}</span>
-              <h3 className="mt-5 text-2xl font-semibold sm:text-3xl">{title}</h3>
-              <p className="mt-3 text-[16px] leading-7 text-white/65">{text}</p>
-            </Reveal>
-          ))}
-        </ol>
-        <div className="mt-16 flex justify-center">
+    <Journey
+      title={
+        <>
+          Three steps to your <span className="text-sun-400">first class.</span>
+        </>
+      }
+      steps={steps}
+      end={
+        <JourneyEnd>
           <BookingCtas light />
-        </div>
-      </div>
+        </JourneyEnd>
+      }
+    />
+  );
+}
+
+/** Oversized exam and subject names that slide past in opposite directions as you scroll. */
+export function ExamKinetics() {
+  return (
+    <section aria-label="Exams and subjects we coach" className="overflow-hidden py-10 sm:py-16">
+      <KineticType
+        className="font-display text-[3.4rem] leading-[1.08] font-semibold tracking-[-0.045em] select-none sm:text-[7rem] lg:text-[9.5rem]"
+        rows={[
+          ["JEE Main", "JEE Advanced", "NEET", "BITSAT"],
+          ["Olympiads", "Boards", "IGCSE", "IB", "SAT"],
+          ["Maths", "Physics", "Chemistry", "Biology"],
+        ]}
+      />
     </section>
   );
 }

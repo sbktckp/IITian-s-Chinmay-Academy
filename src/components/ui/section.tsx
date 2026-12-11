@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Aurora, GhostWord, WidenOnScroll } from "@/components/motion/immersive";
 import { PhotoFrame } from "@/components/motion/media";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
@@ -50,7 +51,10 @@ export function PageHero({
 }) {
   const long = title.length > 34;
   return (
-    <section className="bg-paper pt-32 sm:pt-44">
+    <section className="relative isolate overflow-clip bg-paper pt-32 sm:pt-44">
+      <Aurora />
+      {/* Short titles echo behind themselves as a giant outline that drifts with the scroll. */}
+      {title.length <= 24 && <GhostWord word={title} className="top-20 sm:top-24" />}
       <div className="container-x">
         {crumbs.length > 0 && <BreadcrumbJsonLd trail={crumbs.map((c) => ({ name: c.label, href: c.href }))} />}
         <nav aria-label="Breadcrumb" className="animate-enter">
@@ -91,10 +95,14 @@ export function PageHero({
           </div>
         </div>
 
-        {photo && (
-          <PhotoFrame photo={photo} priority drift={8} sizes="(min-width:1344px) 1264px, 100vw" className="aspect-[4/3] !rounded-b-none sm:aspect-[21/9]" />
-        )}
       </div>
+
+      {/* The photo starts inset and widens to the screen edges as it scrolls up. */}
+      {photo && (
+        <WidenOnScroll>
+          <PhotoFrame photo={photo} priority drift={8} sizes="100vw" className="aspect-[4/3] !rounded-none sm:aspect-[21/9]" />
+        </WidenOnScroll>
+      )}
     </section>
   );
 }

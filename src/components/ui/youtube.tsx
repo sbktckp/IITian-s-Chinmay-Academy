@@ -33,7 +33,7 @@ export function YouTube({
           allowFullScreen
         />
       ) : (
-        <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 size-full cursor-pointer">
+        <button type="button" data-cursor="Play" onClick={() => setPlaying(true)} className="group absolute inset-0 size-full cursor-pointer">
           {poster ? (
             <Image src={poster} alt="" fill sizes="(min-width:1344px) 1264px, 100vw" quality={85} className={still} />
           ) : (

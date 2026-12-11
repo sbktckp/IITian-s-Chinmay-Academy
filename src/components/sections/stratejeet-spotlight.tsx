@@ -2,7 +2,7 @@ import { ArrowRight, Brain, CalendarClock, Infinity as InfinityIcon, MonitorSmar
 import Image from "next/image";
 import Link from "next/link";
 import { Scribble } from "@/components/motion/extras";
-import { Magnetic } from "@/components/motion/interactive";
+import { Magnetic, Tilt } from "@/components/motion/interactive";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
 import { stratejeet } from "@/content/site";
@@ -82,7 +82,8 @@ export function StrateJeetSpotlight() {
         </div>
 
         <Reveal y={40}>
-          <Link href={stratejeet.href} className="group relative block" aria-label={`StrateJEET, ${stratejeet.price}`}>
+          <Tilt>
+          <Link href={stratejeet.href} data-cursor="Watch" className="group relative block" aria-label={`StrateJEET, ${stratejeet.price}`}>
             <div className="overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] ring-1 ring-white/15 transition duration-700 ease-out-expo group-hover:-translate-y-1.5 group-hover:-rotate-1">
               <Image
                 src="/media/courses/stratejeet-card.webp"
@@ -101,6 +102,7 @@ export function StrateJeetSpotlight() {
               </span>
             </span>
           </Link>
+          </Tilt>
         </Reveal>
       </div>
     </section>

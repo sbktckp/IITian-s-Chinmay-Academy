@@ -59,18 +59,6 @@ export function Magnetic({ children, strength = 0.25 }: { children: ReactNode; s
   );
 }
 
-/** A line that draws itself as the section scrolls past. */
-export function ScrollLine({ className = "" }: { className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 55%"] });
-  const scaleX = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
-  return (
-    <div ref={ref} className={`h-0.5 bg-white/15 ${className}`}>
-      <m.div className="h-full origin-left bg-sun-400" style={{ scaleX }} />
-    </div>
-  );
-}
-
 /** Lifts slightly and tilts towards the cursor. */
 export function Tilt({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

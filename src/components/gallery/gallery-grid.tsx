@@ -62,7 +62,7 @@ export function GalleryGrid({ images, showFilters = true, dense = false }: { ima
               transition={{ duration: 0.8, delay: (i % 3) * 0.08, ease }}
             >
               <figure>
-                <button type="button" onClick={() => setOpen(i)} className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-cream">
+                <button type="button" data-cursor="View" onClick={() => setOpen(i)} className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-cream">
                   <Image
                     src={img.src}
                     alt={img.alt}

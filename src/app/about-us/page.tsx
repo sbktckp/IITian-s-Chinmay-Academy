@@ -4,6 +4,7 @@ import Image from "next/image";
 import { DemoForm } from "@/components/forms/demo-form";
 import { MarkSection } from "@/components/mark/mark-section";
 import { Scribble } from "@/components/motion/extras";
+import { OpenOnScroll } from "@/components/motion/immersive";
 import { PhotoFrame } from "@/components/motion/media";
 import { Reveal } from "@/components/motion/reveal";
 import { CoursesOffered } from "@/components/sections/courses-offered";
@@ -133,11 +134,13 @@ export default function AboutPage() {
       <Teachers cta={false} />
       <StarStudents />
 
-      <section className="section bg-brand-700">
-        <div className="container-x">
-          <DemoForm />
-        </div>
-      </section>
+      <OpenOnScroll>
+        <section className="section bg-brand-700">
+          <div className="container-x">
+            <DemoForm />
+          </div>
+        </section>
+      </OpenOnScroll>
 
       <section className="section">
         <div className="container-x">
