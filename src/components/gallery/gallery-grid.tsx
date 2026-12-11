@@ -11,7 +11,7 @@ export type GalleryItem = Photo & { kind: "Moments" | "Results" };
 
 const filters = ["All", "Moments", "Results"] as const;
 
-export function GalleryGrid({ images }: { images: GalleryItem[] }) {
+export function GalleryGrid({ images, showFilters = true, dense = false }: { images: GalleryItem[]; showFilters?: boolean; dense?: boolean }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -32,6 +32,7 @@ export function GalleryGrid({ images }: { images: GalleryItem[] }) {
 
   return (
     <>
+      {showFilters && (
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photos">
         {filters.map((f) => (
           <button
@@ -45,14 +46,15 @@ export function GalleryGrid({ images }: { images: GalleryItem[] }) {
           </button>
         ))}
       </div>
+      )}
 
-      <ul className="mt-12 columns-1 gap-6 sm:columns-2 lg:columns-3">
+      <ul className={`${showFilters ? "mt-12" : ""} ${dense ? "columns-2 gap-4 sm:gap-6 lg:columns-4" : "columns-1 gap-6 sm:columns-2 lg:columns-3"}`}>
         <AnimatePresence mode="popLayout">
           {shown.map((img, i) => (
             <m.li
               key={img.src}
               data-reveal
-              className="mb-6 break-inside-avoid"
+              className={`break-inside-avoid ${dense ? "mb-5 sm:mb-6" : "mb-6"}`}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -66,7 +68,7 @@ export function GalleryGrid({ images }: { images: GalleryItem[] }) {
                     alt={img.alt}
                     width={img.width}
                     height={img.height}
-                    sizes="(min-width:1024px) 420px, (min-width:640px) 50vw, 100vw"
+                    sizes={dense ? "(min-width:1024px) 320px, 50vw" : "(min-width:1024px) 420px, (min-width:640px) 50vw, 100vw"}
                     quality={85}
                     loading={i < 3 ? "eager" : "lazy"}
                     className="h-auto w-full transition duration-1000 ease-out-expo group-hover:scale-110"
@@ -75,7 +77,7 @@ export function GalleryGrid({ images }: { images: GalleryItem[] }) {
                     <Plus className="size-5" aria-hidden />
                   </span>
                 </button>
-                <figcaption className="hand mt-2 text-2xl text-ink">{img.caption}</figcaption>
+                <figcaption className={`hand mt-2 text-ink ${dense ? "text-xl leading-tight" : "text-2xl"}`}>{img.caption}</figcaption>
               </figure>
             </m.li>
           ))}

@@ -67,9 +67,18 @@ export const courseLinks = [
   { href: "/foundation-classes-in-vadodara", label: "Boards & Foundation", note: "Class 6 to 12" },
 ];
 
-export const navLinks = [
+/** StrateJEET, the recorded JEE strategy session: the site's main offer for now. */
+export const stratejeet = {
+  href: "/courses/stratejeet",
+  /** For promos on static pages; checkout always charges the price stored with the course. */
+  price: "₹149",
+  points: ["How to attempt the paper", "How to plan the final days", "A calm, clear mind"],
+} as const;
+
+/** The first two sit before the Exams menu in the top bar; `highlight` gets the badge treatment. */
+export const navLinks: { href: string; label: string; highlight?: boolean }[] = [
+  { href: stratejeet.href, label: "StrateJEET", highlight: true },
   { href: "/one-on-one-coaching", label: "1:1 Coaching" },
-  { href: "/courses", label: "Recorded Course" },
   { href: "/about-us", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

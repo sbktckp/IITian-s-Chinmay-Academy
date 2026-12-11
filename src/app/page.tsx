@@ -2,20 +2,23 @@ import type { Metadata } from "next";
 import { Manifesto } from "@/components/home/manifesto";
 import { BookingBand, CoachingHero, ExamChips, Faq, Formats, HowItWorks } from "@/components/sections/coaching";
 import { StarStudents } from "@/components/sections/people";
+import { ResultsGallery } from "@/components/sections/results-gallery";
+import { StrateJeetSpotlight } from "@/components/sections/stratejeet-spotlight";
 import { Testimonials } from "@/components/sections/testimonials";
 
 export const metadata: Metadata = {
-  title: "One-on-One JEE, NEET & Board Coaching in Vadodara",
+  title: "StrateJEET JEE Strategy Session & 1:1 Coaching in Vadodara",
   description:
-    "Personal one-on-one coaching and small, limited batches for JEE, NEET, Boards and Olympiads in Vadodara and online. Founded by an IIT Kharagpur alumnus. Book a free discovery call.",
+    "StrateJEET: how to attempt the JEE paper, plan the final days and stay calm, from an IIT Kharagpur alumnus, for ₹149. Plus one-on-one JEE, NEET, Board and Olympiad coaching in Vadodara and online.",
   alternates: { canonical: "/" },
 };
 
-/** One story, one action: personal coaching, and a free discovery call to try it. */
+/** StrateJEET leads for now: the hero and the band below it sell it; coaching follows; results close the page. */
 export default function HomePage() {
   return (
     <>
-      <CoachingHero />
+      <CoachingHero variant="stratejeet" />
+      <StrateJeetSpotlight />
       <Formats />
       <HowItWorks />
       <StarStudents />
@@ -24,6 +27,7 @@ export default function HomePage() {
       <Testimonials />
       <Faq />
       <BookingBand />
+      <ResultsGallery />
     </>
   );
 }

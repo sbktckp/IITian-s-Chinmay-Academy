@@ -13,7 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/jee-coaching-in-vadodara",
     "/neet-coaching-in-vadodara",
     "/foundation-classes-in-vadodara",
-    "/courses",
     "/gallery",
     "/blog",
     "/videos",

@@ -31,7 +31,6 @@ export async function GET() {
     "",
     "## Online video courses",
     "",
-    `- [Video courses](${site.url}/courses): recorded courses students buy once and watch from a dashboard.`,
     ...courses.map((c) => `- [${c.title}](${site.url}/courses/${c.slug}): ${c.subtitle}`),
     "",
     "## Learn more",

@@ -3,6 +3,9 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+/** Gestures that browsers accept as permission to play sound. Scrolling is not one of them. */
+const GESTURES = ["pointerdown", "keydown", "touchend"] as const;
+
 /**
  * A 28-second loop from the academy documentary ("A Class Apart") filling the hero behind
  * the text. It is served from this site, so it starts at once: the first frame is in the
@@ -10,12 +13,22 @@ import { useEffect, useRef, useState } from "react";
  * Phones get a smaller portrait cut. Browsers only autoplay without sound, so it starts
  * muted and a button turns the sound on.
  *
+ * With `soundOnFirstTap`, the visitor's first tap, click or key press anywhere on the page
+ * turns the sound on by itself (browsers allow sound only after such a gesture). The sound
+ * then follows the hero: it goes quiet when the hero scrolls out of view and comes back
+ * when it returns, until the visitor uses the button, which always wins.
+ *
  * Source files: public/media/hero (made with ffmpeg from the documentary's opening).
  */
-export function HeroBackdrop() {
+export function HeroBackdrop({ soundOnFirstTap = false }: { soundOnFirstTap?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const [muted, setMuted] = useState(true);
   const [canPlay, setCanPlay] = useState(false);
+  /** "auto": sound was switched on by the first gesture and follows the hero's visibility. "manual": the visitor chose. */
+  const control = useRef<"none" | "auto" | "manual">("none");
+  const inView = useRef(true);
 
   useEffect(() => {
     const v = video.current;
@@ -30,9 +43,49 @@ export function HeroBackdrop() {
     setCanPlay(true);
   }, []);
 
+  useEffect(() => {
+    const v = video.current;
+    const el = box.current;
+    if (!soundOnFirstTap || !v || !el || v.paused) return;
+
+    const setSound = (on: boolean) => {
+      v.muted = !on;
+      if (on) {
+        v.volume = 1;
+        v.play().catch(() => {});
+      }
+      setMuted(!on);
+    };
+
+    const onGesture = (e: Event) => {
+      remove();
+      // A tap on the sound button is handled by the button itself.
+      if (control.current !== "none" || button.current?.contains(e.target as Node)) return;
+      control.current = "auto";
+      if (inView.current) setSound(true);
+    };
+    const remove = () => GESTURES.forEach((g) => window.removeEventListener(g, onGesture, true));
+    GESTURES.forEach((g) => window.addEventListener(g, onGesture, { capture: true, passive: true }));
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView.current = entry.isIntersecting;
+        if (control.current === "auto") setSound(entry.isIntersecting);
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(el);
+
+    return () => {
+      remove();
+      observer.disconnect();
+    };
+  }, [soundOnFirstTap, canPlay]);
+
   const toggleSound = () => {
     const v = video.current;
     if (!v) return;
+    control.current = "manual";
     v.muted = !muted;
     if (muted) {
       v.volume = 1;
@@ -43,7 +96,7 @@ export function HeroBackdrop() {
 
   return (
     <>
-      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-navy-950">
+      <div ref={box} aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-navy-950">
         <picture>
           <source media="(max-width: 640px)" srcSet="/media/hero/poster-mobile.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element -- the exact first video frame, no resizing wanted */}
@@ -71,6 +124,7 @@ export function HeroBackdrop() {
 
       {canPlay && (
         <button
+          ref={button}
           type="button"
           onClick={toggleSound}
           aria-pressed={!muted}

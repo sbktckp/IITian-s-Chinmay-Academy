@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "My Courses", robots: { index: false } };
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ purchased?: string }> }) {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ purchased?: string; password?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login?next=/dashboard");
   const [courses, owned, query] = await Promise.all([getCourses(), getEnrolledCourseIds(user.id), searchParams]);
@@ -34,6 +34,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </form>
         </div>
 
+        {query.password === "updated" && (
+          <p role="status" className="mt-6 flex items-center gap-3 rounded-2xl bg-[#e4f7ec] px-5 py-4 font-semibold text-[#0b5e32]">
+            <CircleCheck className="size-5" aria-hidden />
+            Your new password is saved.
+          </p>
+        )}
+
         {query.purchased && mine.length > 0 && (
           <p role="status" className="mt-6 flex items-center gap-3 rounded-2xl bg-[#e4f7ec] px-5 py-4 font-semibold text-[#0b5e32]">
             <CircleCheck className="size-5" aria-hidden />
@@ -45,8 +52,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <div className="card mt-8 p-10 text-center">
             <h2 className="text-2xl font-semibold text-navy-900">No courses yet</h2>
             <p className="mt-2 text-muted">Courses you buy will appear here.</p>
-            <Link href="/courses" className="btn-primary mt-6">
-              Browse courses
+            <Link href="/courses/stratejeet" className="btn-primary mt-6">
+              Get StrateJEET
             </Link>
           </div>
         ) : (

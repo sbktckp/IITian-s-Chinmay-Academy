@@ -11,7 +11,7 @@ import { SplitText } from "@/components/motion/split-text";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { SectionHeading } from "@/components/ui/section";
 import people from "@/content/people.json";
-import { booking, bookingHref, bookingLabel, courseLinks, site, whatsappUrl } from "@/content/site";
+import { booking, bookingHref, bookingLabel, courseLinks, site, stratejeet, whatsappUrl } from "@/content/site";
 
 const bookingMessage = "Hello! I'd like to book a one-on-one session. Please share available slots.";
 
@@ -45,32 +45,77 @@ const proof: { pre?: string; num?: string; text?: string; post?: string; label: 
   }),
 ];
 
-export function CoachingHero({ onPage = false }: { onPage?: boolean }) {
+/** Home page hero: StrateJEET first, the film playing behind it. */
+function StrateJeetHeroCopy() {
+  return (
+    <>
+      <Link
+        href={stratejeet.href}
+        className="group inline-flex animate-enter items-center gap-2 rounded-full bg-flame-500 py-1.5 pr-4 pl-1.5 text-[13px] font-bold text-white shadow-[0_10px_30px_-10px_var(--color-flame-500)] transition hover:bg-flame-600"
+      >
+        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] tracking-wider text-flame-600 uppercase">New</span>
+        StrateJEET · JEE strategy session · {stratejeet.price}
+        <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" aria-hidden />
+      </Link>
+      <h1 className="mt-6 text-[2.9rem] leading-[1] font-semibold text-white drop-shadow-[0_2px_24px_rgb(0_0_0/0.35)] sm:text-7xl lg:text-[5.5rem]">
+        <SplitText text="Your JEE needs a" />{" "}
+        <span className="relative inline-block text-sun-400">
+          <SplitText text="strategy." delay={0.2} />
+          <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500 sm:h-5" delay={1.1} />
+        </span>
+      </h1>
+      <p className="mt-5 max-w-xl animate-enter text-base leading-7 text-white/85 sm:mt-7 [animation-delay:450ms] sm:text-xl sm:leading-9">
+        <strong className="text-white">StrateJEET</strong>: how to attempt the paper, how to plan the final days, and how to walk in with a calm, clear mind. One
+        session from our IIT Kharagpur founder, <strong className="text-sun-400">{stratejeet.price}</strong>, yours for life.
+      </p>
+      <div className="mt-7 flex animate-enter flex-wrap gap-3 [animation-delay:600ms] sm:mt-9">
+        <Magnetic>
+          <Link href={stratejeet.href} className="btn-primary btn-shine min-h-14 px-8 text-base shadow-[0_12px_30px_-10px_var(--color-flame-500)]">
+            <PlayCircle className="size-5" aria-hidden />
+            Get StrateJEET for {stratejeet.price}
+          </Link>
+        </Magnetic>
+        <Link href={bookingHref} className="btn-ghost-light min-h-14">
+          {bookingLabel}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+    </>
+  );
+}
+
+export function CoachingHero({ onPage = false, variant = "coaching" }: { onPage?: boolean; variant?: "coaching" | "stratejeet" }) {
   return (
     <section className="overflow-hidden bg-paper pb-16 sm:pb-20">
       {/* The film plays full width behind the headline; the header turns white over it. */}
       <div className="relative isolate flex min-h-[100svh] items-end pt-32 pb-24 text-white sm:items-center sm:pb-28">
-        <HeroBackdrop />
+        <HeroBackdrop soundOnFirstTap={variant === "stratejeet"} />
         <div className="container-x">
           <div className="max-w-3xl">
-            <p className="inline-flex animate-enter items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[13px] font-bold backdrop-blur-md">
-              <span className="size-2 animate-pulse rounded-full bg-flame-500" aria-hidden />
-              Limited seats · Vadodara &amp; online
-            </p>
-            <h1 className="mt-6 text-[2.9rem] leading-[1] font-semibold text-white drop-shadow-[0_2px_24px_rgb(0_0_0/0.35)] sm:text-7xl lg:text-[5.5rem]">
-              <SplitText text="Coaching that is" />{" "}
-              <span className="relative inline-block text-sun-400">
-                <SplitText text="about you." delay={0.2} />
-                <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500 sm:h-5" delay={1.1} />
-              </span>
-            </h1>
-            <p className="mt-5 max-w-xl animate-enter text-base leading-7 text-white/85 sm:mt-7 [animation-delay:450ms] sm:text-xl sm:leading-9">
-              One-on-one mentoring and small, limited batches for <strong className="text-white">JEE, NEET, Boards and Olympiads</strong>. A personal plan,
-              your own pace, and every doubt answered.
-            </p>
-            <div className="mt-7 animate-enter [animation-delay:600ms] sm:mt-9">
-              <BookingCtas light href={onPage ? "#book" : bookingHref} />
-            </div>
+            {variant === "stratejeet" ? (
+              <StrateJeetHeroCopy />
+            ) : (
+              <>
+                <p className="inline-flex animate-enter items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[13px] font-bold backdrop-blur-md">
+                  <span className="size-2 animate-pulse rounded-full bg-flame-500" aria-hidden />
+                  Limited seats · Vadodara &amp; online
+                </p>
+                <h1 className="mt-6 text-[2.9rem] leading-[1] font-semibold text-white drop-shadow-[0_2px_24px_rgb(0_0_0/0.35)] sm:text-7xl lg:text-[5.5rem]">
+                  <SplitText text="Coaching that is" />{" "}
+                  <span className="relative inline-block text-sun-400">
+                    <SplitText text="about you." delay={0.2} />
+                    <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500 sm:h-5" delay={1.1} />
+                  </span>
+                </h1>
+                <p className="mt-5 max-w-xl animate-enter text-base leading-7 text-white/85 sm:mt-7 [animation-delay:450ms] sm:text-xl sm:leading-9">
+                  One-on-one mentoring and small, limited batches for <strong className="text-white">JEE, NEET, Boards and Olympiads</strong>. A personal
+                  plan, your own pace, and every doubt answered.
+                </p>
+                <div className="mt-7 animate-enter [animation-delay:600ms] sm:mt-9">
+                  <BookingCtas light href={onPage ? "#book" : bookingHref} />
+                </div>
+              </>
+            )}
             <div className="mt-8 flex animate-enter flex-wrap items-center gap-x-6 gap-y-4 [animation-delay:750ms]">
               <span className="flex items-center gap-3">
                 <Image src="/media/people/asit.webp" alt="" width={48} height={48} className="size-12 rounded-full object-cover ring-2 ring-white/40" />
@@ -190,12 +235,12 @@ export function Formats() {
           <p className="flex items-start gap-4">
             <PlayCircle className="mt-1 size-8 shrink-0 text-flame-600" aria-hidden />
             <span>
-              <span className="block font-display text-xl font-semibold">Not ready yet? Start with a recorded session.</span>
+              <span className="block font-display text-xl font-semibold">Exam close? Start with StrateJEET.</span>
               <span className="text-muted">StrateJEET: how to approach the JEE paper and the last few days before it. Watch anytime.</span>
             </span>
           </p>
-          <Link href="/courses/stratejeet" className="btn-brand shrink-0">
-            View recorded course
+          <Link href={stratejeet.href} className="btn-brand shrink-0">
+            Get StrateJEET for {stratejeet.price}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </Reveal>

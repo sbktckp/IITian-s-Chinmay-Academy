@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GalleryGrid, type GalleryItem } from "@/components/gallery/gallery-grid";
 import { PageHero } from "@/components/ui/section";
 import { olympiadPoster, photos } from "@/content/photos";
+import { instagramResults } from "@/content/results";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -21,11 +22,11 @@ const poster = (file: string, width: number, height: number, alt: string, captio
 const moment = (p: (typeof photos)[keyof typeof photos]): GalleryItem => ({ ...p, kind: "Moments" });
 
 const images: GalleryItem[] = [
+  ...instagramResults.slice(0, 4),
   moment(photos.doubtSolving),
   poster("soham.webp", 510, 510, "Result poster: Soham Wad, AIR 3023 in JEE Advanced", "Soham, AIR 3023"),
   moment(photos.classroom),
   moment(photos.outdoor),
-  poster("shaila.webp", 510, 510, "Result poster: Shailaja, 99.82 percentile in JEE Mains", "Shailaja, 99.82 percentile"),
   moment(photos.personal),
   moment(photos.celebration),
   poster("veera.webp", 510, 510, "Result poster: Veera Thipse, 92% in Maths and Science", "Veera, 92%"),
@@ -35,6 +36,7 @@ const images: GalleryItem[] = [
   moment(photos.batch),
   { ...olympiadPoster, kind: "Results" },
   moment(photos.online),
+  ...instagramResults.slice(4),
 ];
 
 export default function GalleryPage() {

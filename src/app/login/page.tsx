@@ -6,7 +6,7 @@ import { photos } from "@/content/photos";
 import { getUser, googleSignInEnabled, safeNext } from "@/lib/auth";
 import { demoMode, supabaseConfigured } from "@/lib/env";
 
-export const metadata: Metadata = { title: "Student Login", robots: { index: false } };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const query = await searchParams;
@@ -22,11 +22,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <PhotoFrame photo={photos.personal} priority className="hidden h-[40rem] lg:block" />
         <div className="mx-auto w-full max-w-md">
           <p className="eyebrow">{buying ? "One quick step" : "Your classroom, online"}</p>
-          <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">{buying ? "Sign in to buy" : "Student Login"}</h1>
+          <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">{buying ? "Sign in to buy" : "Sign in"}</h1>
           <p className="mt-4 mb-8 text-lg text-muted">
             {buying
               ? `${google ? "Continue with Google, or create an account with your email." : "New here? Create a free account in seconds."} Payment opens right after, and your course unlocks the moment you pay.`
-              : "Sign in to buy courses and watch your lessons."}
+              : "Sign in or create a free account to buy StrateJEET and watch it any time."}
           </p>
         {demoMode && (
           <p className="mb-5 rounded-2xl border border-sun-400 bg-sun-100 px-5 py-4 text-sm">
@@ -38,9 +38,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Google sign-in did not finish. Please try again.
           </p>
         )}
-        {query.error === "confirm" && (
+        {(query.error === "confirm" || query.error === "reset") && (
           <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-            That confirmation link is invalid or has expired. Please sign in or create the account again.
+            That link is invalid or has expired. Please sign in, or use Forgot password to get a new one.
           </p>
         )}
         {demoMode || supabaseConfigured ? (
