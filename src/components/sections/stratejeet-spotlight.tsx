@@ -28,9 +28,9 @@ export function StrateJeetSpotlight() {
         <div>
           <p className="eyebrow !text-sun-400">StrateJEET · recorded session</p>
           <h2 className="mt-6 text-5xl leading-[0.95] font-semibold tracking-tight sm:text-7xl">
-            <SplitText text="Strategize" />{" "}
+            <SplitText text="Strategy" />{" "}
             <span className="relative inline-block text-sun-400">
-              <SplitText text="your JEE." delay={0.15} />
+              <SplitText text="JEET ki." delay={0.15} />
               <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500 sm:h-5" delay={0.9} />
             </span>
           </h2>
