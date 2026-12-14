@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Expand, Pause, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Expand, Pause, Play, Shuffle } from "lucide-react";
 import { AnimatePresence, m, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ease } from "@/components/motion/reveal";
+import { badge, PosterViewer } from "@/components/sections/poster-viewer";
 import { results, type Result, type ResultCategory } from "@/content/results";
 
 type Filter = "All" | ResultCategory;
@@ -14,17 +15,15 @@ const filters: { id: Filter; label: string }[] = [
   { id: "JEE", label: "JEE" },
   { id: "NEET", label: "NEET" },
   { id: "Olympiad", label: "Olympiads" },
+  { id: "Boards", label: "Boards" },
   { id: "Admission", label: "Admissions" },
 ];
 
-const badge: Record<ResultCategory, string> = {
-  JEE: "bg-brand-600 text-white",
-  NEET: "bg-[#0f8a5f] text-white",
-  Olympiad: "bg-sun-400 text-ink",
-  Admission: "bg-flame-500 text-white",
-};
-
 const SECONDS = 5;
+/** Posters on the wall before "Show all", so the home page stays a reasonable length. */
+const FIRST = 12;
+/** Slight tilts, repeated, so the wall looks pinned up by hand. */
+const tilts = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2", "rotate-0"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** A little burst of paper confetti from where the visitor tapped. Skipped for reduced motion. */
@@ -83,12 +82,15 @@ function Card({ result, active, index, onPick }: { result: Result; active: boole
 
   return (
     <m.li
-      className="mb-5 break-inside-avoid sm:mb-6"
+      className="mb-7 break-inside-avoid pt-3 sm:mb-8"
       initial={{ opacity: 0, y: 30, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.5, delay: Math.min(index, 8) * 0.04, ease }}
     >
+      <div className={`relative transition-transform duration-500 ease-out hover:z-10 hover:rotate-0 ${tilts[index % tilts.length]}`}>
+      {/* A strip of tape holding the print up. */}
+      <span aria-hidden className="pointer-events-none absolute -top-2.5 left-1/2 z-10 h-5 w-16 -translate-x-1/2 -rotate-3 bg-sun-100/85 shadow-sm" />
       <button
         ref={ref}
         type="button"
@@ -101,10 +103,11 @@ function Card({ result, active, index, onPick }: { result: Result; active: boole
         }}
         aria-pressed={active}
         aria-label={`${result.name}: ${result.headline}. ${result.detail}`}
-        className={`group relative block w-full cursor-pointer overflow-hidden rounded-2xl bg-cream text-left shadow-card ring-offset-4 ring-offset-paper transition-[transform,box-shadow] duration-300 ease-out will-change-transform hover:shadow-lift ${
+        className={`group relative block w-full cursor-pointer rounded-lg bg-white p-2 text-left shadow-card ring-offset-4 ring-offset-paper transition-[transform,box-shadow] duration-300 ease-out will-change-transform hover:shadow-lift ${
           active ? "ring-4 ring-sun-400" : ""
         }`}
       >
+        <span className="relative block overflow-hidden rounded-md bg-cream">
         <Image src={result.src} alt={result.alt} width={result.width} height={result.height} sizes="(min-width:1280px) 260px, (min-width:640px) 30vw, 50vw" quality={85} className="h-auto w-full" />
         {/* Glare that follows the cursor. */}
         <span
@@ -121,12 +124,13 @@ function Card({ result, active, index, onPick }: { result: Result; active: boole
             Showing
           </span>
         )}
-        {/* Name and score rise in on hover. */}
-        <span className="absolute inset-x-0 bottom-0 translate-y-2 bg-linear-to-t from-ink/90 via-ink/60 to-transparent px-4 pt-10 pb-3 text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-          <span className="block text-sm font-semibold">{result.name}</span>
-          <span className="block font-display text-lg leading-tight font-bold text-sun-400">{result.headline}</span>
+        </span>
+        <span className="block px-1 pt-2 pb-1">
+          <span className="hand block text-lg leading-tight text-ink sm:text-xl">{result.name}</span>
+          <span className="block font-display text-sm leading-snug font-bold text-flame-600">{result.headline}</span>
         </span>
       </button>
+      </div>
     </m.li>
   );
 }
@@ -139,7 +143,7 @@ export function ResultsWall() {
   const [hovering, setHovering] = useState(false);
   const [viewer, setViewer] = useState<number | null>(null);
   const spotlight = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [all, setAll] = useState(false);
   const inView = useInView(spotlight, { margin: "-15% 0px -15% 0px" });
 
   const shown = results.filter((r) => filter === "All" || r.category === filter);
@@ -148,16 +152,20 @@ export function ResultsWall() {
   const running = !reduced && !paused && !hovering && inView && viewer === null;
   const step = (n: number) => setActive((i) => (i + n + total) % total);
 
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    if (viewer !== null && !el.open) el.showModal();
-    if (viewer === null && el.open) el.close();
-  }, [viewer]);
+  const visible = all ? shown : shown.slice(0, FIRST);
 
   const choose = (f: Filter) => {
     setFilter(f);
     setActive(0);
+    setAll(false);
+  };
+
+  /** Jump the spotlight to a different result picked at random. */
+  const surprise = (e: { clientX: number; clientY: number }) => {
+    const next = (active + 1 + Math.floor(Math.random() * Math.max(total - 1, 1))) % total;
+    setActive(next);
+    if (!reduced) confetti(e.clientX, e.clientY);
+    if (!matchMedia("(min-width: 1024px)").matches) setViewer(next);
   };
 
   const pick = (i: number, at: { x: number; y: number }) => {
@@ -167,7 +175,6 @@ export function ResultsWall() {
     else setViewer(i);
   };
 
-  const current = viewer === null ? null : shown[viewer];
   const control = "grid size-12 cursor-pointer place-items-center rounded-full border border-white/25 text-white transition hover:bg-white hover:text-ink";
 
   return (
@@ -276,6 +283,10 @@ export function ResultsWall() {
                 </button>
               );
             })}
+            <button type="button" onClick={surprise} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-flame-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-flame-600">
+              <Shuffle className="size-4" aria-hidden />
+              Surprise me
+            </button>
           </div>
           <p className="mt-4 text-sm text-muted">
             <span className="hidden lg:inline">Click a poster to put it in the spotlight.</span>
@@ -284,58 +295,22 @@ export function ResultsWall() {
 
           <ul className="mt-6 columns-2 gap-4 sm:gap-6 xl:columns-3">
             <AnimatePresence mode="popLayout">
-              {shown.map((r, i) => (
+              {visible.map((r, i) => (
                 <Card key={`${filter}-${r.src}`} result={r} index={i} active={i === active} onPick={(at) => pick(i, at)} />
               ))}
             </AnimatePresence>
           </ul>
+          {total > FIRST && (
+            <div className="mt-2 flex justify-center">
+              <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className="btn-outline cursor-pointer">
+                {all ? "Show fewer" : `Show all ${total} results`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      <dialog
-        ref={dialog}
-        aria-label="Result poster"
-        onClose={() => setViewer(null)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") setViewer((v) => (v === null ? v : (v + 1) % total));
-          if (e.key === "ArrowLeft") setViewer((v) => (v === null ? v : (v - 1 + total) % total));
-        }}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-navy-950 p-4 sm:p-8"
-      >
-        {current && (
-          <div className="flex h-full flex-col gap-5">
-            <div className="flex items-center justify-between text-white">
-              <p className="text-sm font-bold tabular-nums">
-                {viewer! + 1} / {total}
-              </p>
-              <button type="button" className={control} onClick={() => setViewer(null)} aria-label="Close">
-                <X className="size-5" aria-hidden />
-              </button>
-            </div>
-            <m.div
-              key={current.src}
-              className="relative min-h-0 flex-1"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, ease }}
-            >
-              <Image src={current.src} alt={current.alt} fill sizes="100vw" quality={85} className="object-scale-down" />
-            </m.div>
-            <div className="flex items-center justify-between gap-4 text-white">
-              <button type="button" className={control} onClick={() => setViewer((v) => ((v ?? 0) - 1 + total) % total)} aria-label="Previous result">
-                <ArrowLeft className="size-5" aria-hidden />
-              </button>
-              <p className="text-center">
-                <span className="block font-semibold">{current.name}</span>
-                <span className="font-display text-xl font-bold text-sun-400">{current.headline}</span>
-              </p>
-              <button type="button" className={control} onClick={() => setViewer((v) => ((v ?? 0) + 1) % total)} aria-label="Next result">
-                <ArrowRight className="size-5" aria-hidden />
-              </button>
-            </div>
-          </div>
-        )}
-      </dialog>
+      <PosterViewer items={shown} index={viewer} onIndex={setViewer} />
     </>
   );
 }

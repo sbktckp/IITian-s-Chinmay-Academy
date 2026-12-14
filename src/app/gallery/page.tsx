@@ -24,7 +24,6 @@ const moment = (p: (typeof photos)[keyof typeof photos]): GalleryItem => ({ ...p
 const images: GalleryItem[] = [
   ...instagramResults.slice(0, 4),
   moment(photos.doubtSolving),
-  poster("soham.webp", 510, 510, "Result poster: Soham Wad, AIR 3023 in JEE Advanced", "Soham, AIR 3023"),
   moment(photos.classroom),
   moment(photos.outdoor),
   moment(photos.personal),

@@ -2,21 +2,21 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Counter } from "@/components/motion/extras";
 import { VelocityMarquee } from "@/components/motion/velocity-marquee";
+import { HallOfFame } from "@/components/sections/hall-of-fame";
 import { ResultsWall } from "@/components/sections/results-wall";
 import { InstagramIcon } from "@/components/ui/brand-icons";
 import { SectionHeading } from "@/components/ui/section";
 import { results } from "@/content/results";
 import { site } from "@/content/site";
 
-const golds = results.filter((r) => r.headline.startsWith("IMO gold")).length;
 const admissions = results.filter((r) => r.category === "Admission").length;
 
 /** Big numbers that count up as the section scrolls in; the final value is in the HTML. */
 const stats: { pre?: string; num: string; post?: string; label: string }[] = [
+  { pre: "AIR ", num: "3023", label: "Soham · JEE Advanced" },
   { num: "99.82", post: " %ile", label: "Shailaja · JEE Mains Physics" },
   { num: "99.4", post: " %ile", label: "Veera · NEET 2026 Physics" },
   { pre: "AIR ", num: "1", label: "Krishiv · SASMO, Class 5" },
-  { num: String(golds), post: " golds", label: "IMO gold medals" },
 ];
 
 /** Result posters from Instagram, the last thing on the home page before the footer. */
@@ -33,7 +33,7 @@ export function ResultsGallery() {
             align="left"
             eyebrow="Results gallery"
             title="Our students, their results."
-            intro={`JEE, NEET and Olympiad results and ${admissions} top college admissions, straight from our Instagram.`}
+            intro={`JEE, NEET, board and Olympiad results and ${admissions} college admissions, straight from our Instagram.`}
           />
           <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="btn-outline shrink-0">
             <InstagramIcon />
@@ -54,7 +54,9 @@ export function ResultsGallery() {
           ))}
         </ul>
 
-        <div className="mt-14">
+        <HallOfFame />
+
+        <div className="mt-20">
           <ResultsWall />
         </div>
 
