@@ -165,9 +165,8 @@ export function Header() {
       <Link
         key={l.href}
         href={l.href}
-        className="inline-flex items-center gap-2 rounded-full bg-flame-500 py-1.5 pr-3.5 pl-1.5 text-[14px] font-bold text-white shadow-[0_8px_24px_-10px_var(--color-flame-500)] transition hover:-translate-y-0.5 hover:bg-flame-600"
+        className="inline-flex items-center rounded-full bg-flame-500 px-4 py-2 text-[14px] font-bold text-white shadow-[0_8px_24px_-10px_var(--color-flame-500)] transition hover:-translate-y-0.5 hover:bg-flame-600"
       >
-        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] tracking-wider text-flame-600 uppercase">New</span>
         {l.label}
       </Link>
     ) : (
@@ -296,14 +295,9 @@ export function Header() {
                   >
                     <Link
                       href={l.href}
-                      className={`flex items-center justify-between py-3.5 font-display text-2xl font-semibold tracking-tight ${isActive(l.href) ? "text-flame-600" : ""}`}
+                      className={`flex items-center justify-between py-3.5 font-display text-2xl font-semibold tracking-tight ${isActive(l.href) || ("highlight" in l && l.highlight) ? "text-flame-600" : ""}`}
                     >
-                      <span className="flex items-center gap-3">
-                        {l.label}
-                        {"highlight" in l && l.highlight === true && (
-                          <span className="rounded-full bg-flame-500 px-2.5 py-1 font-sans text-[11px] font-bold tracking-wider text-white uppercase">New</span>
-                        )}
-                      </span>
+                      {l.label}
                       <ArrowRight className="size-5 opacity-30" aria-hidden />
                     </Link>
                   </m.li>

@@ -75,10 +75,10 @@ export const stratejeet = {
   points: ["How to attempt the paper", "How to plan the final days", "A calm, clear mind"],
 } as const;
 
-/** The first two sit before the Exams menu in the top bar; `highlight` gets the badge treatment. */
+/** The first two sit before the Exams menu in the top bar; `highlight` is shown as the filled pill. */
 export const navLinks: { href: string; label: string; highlight?: boolean }[] = [
-  { href: stratejeet.href, label: "StrateJEET", highlight: true },
-  { href: "/one-on-one-coaching", label: "1:1 Coaching" },
+  { href: "/one-on-one-coaching", label: "1:1 Mentorship", highlight: true },
+  { href: stratejeet.href, label: "StrateJEET" },
   { href: "/about-us", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
