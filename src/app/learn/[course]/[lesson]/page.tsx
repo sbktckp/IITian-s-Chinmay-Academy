@@ -2,6 +2,8 @@ import { ArrowLeft, ArrowRight, Lock, PlayCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ChapteredPlayer } from "@/components/course-page/chaptered-player";
+import { getLessonExtras } from "@/content/course-extras";
 import { getUser } from "@/lib/auth";
 import { getCourse, getEnrolledCourseIds, getLessonVideo } from "@/lib/courses";
 import { getPlayback } from "@/lib/video";
@@ -24,41 +26,62 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
   const playback = await getPlayback(await getLessonVideo(lesson.id));
   const previous = course.lessons[index - 1];
   const following = course.lessons[index + 1];
+  const extras = getLessonExtras(course.slug, lesson.slug);
+  // Parts need the Bunny player; other sources play without them.
+  const chaptered = playback.kind === "iframe" && playback.src.startsWith("https://player.mediadelivery.net/") ? extras : undefined;
+  // Discourages screen recording. It is hidden in the player's own full-screen mode.
+  const watermark = user && !lesson.isPreview && (
+    <span className="pointer-events-none absolute top-1/4 right-4 rounded bg-black/30 px-2 py-1 text-[11px] text-white/50 select-none">
+      {user.email}
+    </span>
+  );
+  // A lone lesson needs no lesson list: its parts are listed under the player.
+  const showList = course.lessons.length > 1;
 
   return (
     <div className="bg-ivory pt-[76px]">
     <div className="bg-navy-950 text-white">
-      <div className="mx-auto grid max-w-[1400px] lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className={`mx-auto grid ${showList ? "max-w-[1400px] lg:grid-cols-[minmax(0,1fr)_360px]" : "max-w-[1100px]"}`}>
         <div className="p-4 sm:p-6">
           <Link href={`/courses/${course.slug}`} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-white/70 hover:text-white">
             <ArrowLeft className="size-4" aria-hidden />
             {course.title}
           </Link>
-          <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
-            {playback.kind === "iframe" && (
-              <iframe
-                src={playback.src}
-                title={lesson.title}
-                className="absolute inset-0 size-full"
-                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                allowFullScreen
-              />
-            )}
-            {playback.kind === "file" && (
-              <video src={playback.src} controls controlsList="nodownload" playsInline className="absolute inset-0 size-full" />
-            )}
-            {playback.kind === "unavailable" && (
-              <p className="absolute inset-0 grid place-items-center p-6 text-center text-white/70">
-                This video is not available yet. Please contact the academy.
-              </p>
-            )}
-            {/* Discourages screen recording. It is hidden in the player's own full-screen mode. */}
-            {user && !lesson.isPreview && (
-              <span className="pointer-events-none absolute top-1/4 right-4 rounded bg-black/30 px-2 py-1 text-[11px] text-white/50 select-none">
-                {user.email}
-              </span>
-            )}
-          </div>
+          {chaptered && playback.kind === "iframe" ? (
+            <ChapteredPlayer
+              src={playback.src}
+              title={lesson.title}
+              chapters={chaptered.chapters}
+              download={
+                owned && chaptered.download
+                  ? { title: chaptered.download.title, href: `/api/download/${course.slug}/${lesson.slug}` }
+                  : undefined
+              }
+              storageKey={`ica-finished:${user?.id}:${lesson.id}`}
+              overlay={watermark}
+            />
+          ) : (
+            <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
+              {playback.kind === "iframe" && (
+                <iframe
+                  src={playback.src}
+                  title={lesson.title}
+                  className="absolute inset-0 size-full"
+                  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                />
+              )}
+              {playback.kind === "file" && (
+                <video src={playback.src} controls controlsList="nodownload" playsInline className="absolute inset-0 size-full" />
+              )}
+              {playback.kind === "unavailable" && (
+                <p className="absolute inset-0 grid place-items-center p-6 text-center text-white/70">
+                  This video is not available yet. Please contact the academy.
+                </p>
+              )}
+              {watermark}
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xs font-bold tracking-wider text-sun-400 uppercase">{lesson.module}</p>
@@ -90,6 +113,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
           )}
         </div>
 
+        {showList && (
         <nav aria-label="Lessons" className="border-t border-white/10 p-4 sm:p-6 lg:border-t-0 lg:border-l">
           <h2 className="mb-3 text-lg font-semibold">Lessons</h2>
           <ol className="space-y-1">
@@ -122,6 +146,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
             })}
           </ol>
         </nav>
+        )}
       </div>
     </div>
     </div>
