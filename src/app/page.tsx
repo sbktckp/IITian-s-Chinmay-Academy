@@ -15,14 +15,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * StrateJEET leads for now: the hero and the band below it sell it; coaching follows; results close the page.
+ * Coaching leads in the hero; the StrateJEET band follows it; results close the page.
  * The home page is the immersive one: a pinned hero that shrinks away, sections that open out of a window,
  * a sideways "how it works", a dealt deck of star students and scroll-driven type.
  */
 export default function HomePage() {
   return (
     <>
-      <CoachingHero variant="stratejeet" />
+      <CoachingHero />
       <OpenOnScroll>
         <StrateJeetSpotlight />
       </OpenOnScroll>
