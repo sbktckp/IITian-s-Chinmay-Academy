@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowLeft, Eye, EyeOff, LoaderCircle } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useActionState, useState, type FocusEvent } from "react";
 import { authenticate, requestPasswordReset, type AuthState } from "@/app/auth/actions";
 import { GoogleButton } from "@/components/auth/google-button";
+import { StudyOwl } from "@/components/auth/study-owl";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -24,10 +25,9 @@ function Notice({ state }: { state: AuthState }) {
 }
 
 /** A password box with a show/hide eye, so typos on a phone are easy to spot. */
-function PasswordField({ creating }: { creating: boolean }) {
-  const [visible, setVisible] = useState(false);
+function PasswordField({ creating, visible, onToggle }: { creating: boolean; visible: boolean; onToggle: () => void }) {
   return (
-    <label className="block">
+    <label className="block" data-field="password">
       <span className="field-label">{creating ? "Choose a password" : "Password"}</span>
       <span className="relative block">
         <input
@@ -40,7 +40,7 @@ function PasswordField({ creating }: { creating: boolean }) {
         />
         <button
           type="button"
-          onClick={() => setVisible((v) => !v)}
+          onClick={onToggle}
           className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center text-muted hover:text-ink"
           aria-label={visible ? "Hide password" : "Show password"}
         >
@@ -59,9 +59,19 @@ export function AuthForm({ next, demo, google = false, signUpFirst = false }: { 
   // Kept across tabs, so switching never makes the student type them again.
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  // What the owl is watching: the box with the cursor in it, and whether the password is shown.
+  const [field, setField] = useState<string | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  const watch = {
+    onFocus: (e: FocusEvent) => setField((e.target.closest("[data-field]") as HTMLElement | null)?.dataset.field ?? null),
+    onBlur: () => setField(null),
+  };
+  const typed = field === "email" ? email : field === "name" ? name : null;
+  const owl = <StudyOwl look={typed === null ? null : Math.min(typed.length / 28, 1)} cover={field === "password"} peek={visible} />;
 
   const emailField = (
-    <label className="block">
+    <label className="block" data-field="email">
       <span className="field-label">Email address</span>
       <input className="field" type="email" name="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
     </label>
@@ -69,7 +79,9 @@ export function AuthForm({ next, demo, google = false, signUpFirst = false }: { 
 
   if (mode === "reset") {
     return (
-      <div className="card p-6 sm:p-8">
+      <div {...watch}>
+      {owl}
+      <div className="card relative p-6 sm:p-8">
         <button type="button" onClick={() => setMode("signin")} className="mb-5 inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden />
           Back to sign in
@@ -85,13 +97,16 @@ export function AuthForm({ next, demo, google = false, signUpFirst = false }: { 
           </button>
         </form>
       </div>
+      </div>
     );
   }
 
   const signingUp = mode === "signup";
 
   return (
-    <div className="card p-6 sm:p-8">
+    <div {...watch}>
+    {owl}
+    <div className="card relative p-6 sm:p-8">
       {!demo && google && (
         <>
           <GoogleButton next={next} />
@@ -108,7 +123,10 @@ export function AuthForm({ next, demo, google = false, signUpFirst = false }: { 
               key={m}
               type="button"
               aria-pressed={mode === m}
-              onClick={() => setMode(m)}
+              onClick={() => {
+                setMode(m);
+                setVisible(false);
+              }}
               className="cursor-pointer rounded-full py-2 text-sm font-bold text-muted aria-pressed:bg-white aria-pressed:text-brand-700 aria-pressed:shadow-card"
             >
               {m === "signup" ? "Create account" : "Sign in"}
@@ -120,13 +138,13 @@ export function AuthForm({ next, demo, google = false, signUpFirst = false }: { 
         <input type="hidden" name="next" value={next} />
         <input type="hidden" name="intent" value={signingUp ? "signup" : "signin"} />
         {signingUp && (
-          <label className="block">
+          <label className="block" data-field="name">
             <span className="field-label">Student name</span>
             <input className="field" name="name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
           </label>
         )}
         {emailField}
-        {!demo && <PasswordField key={mode} creating={signingUp} />}
+        {!demo && <PasswordField key={mode} creating={signingUp} visible={visible} onToggle={() => setVisible((v) => !v)} />}
         {!demo && !signingUp && (
           <p className="-mt-1 text-right">
             <button type="button" onClick={() => setMode("reset")} className="cursor-pointer text-sm font-semibold text-brand-700 hover:underline">
@@ -157,6 +175,7 @@ export function AuthForm({ next, demo, google = false, signUpFirst = false }: { 
           </button>
         </p>
       )}
+    </div>
     </div>
   );
 }

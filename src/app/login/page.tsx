@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PhotoFrame } from "@/components/motion/media";
+import { LoginShowcase } from "@/components/auth/login-showcase";
+import { Scribble } from "@/components/motion/extras";
 import { AuthForm } from "@/components/store/auth-form";
-import { photos } from "@/content/photos";
 import { getUser, googleSignInEnabled, safeNext } from "@/lib/auth";
 import { demoMode, supabaseConfigured } from "@/lib/env";
 
@@ -19,10 +19,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <section className="bg-paper pt-28 pb-20 sm:pt-32">
       <div className="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
-        <PhotoFrame photo={photos.personal} priority className="hidden h-[40rem] lg:block" />
+        <div className="hidden lg:block">
+          <LoginShowcase />
+        </div>
         <div className="mx-auto w-full max-w-md">
           <p className="eyebrow">{buying ? "One quick step" : "Your classroom, online"}</p>
-          <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">{buying ? "Sign in to buy" : "Sign in"}</h1>
+          <h1 className="mt-5 text-5xl font-semibold sm:text-6xl">
+            <span className="relative inline-block">
+              {buying ? "Sign in to buy" : "Welcome in."}
+              <Scribble className="absolute -bottom-2 left-0 h-4 w-full text-flame-500" delay={0.5} />
+            </span>
+          </h1>
           <p className="mt-4 mb-8 text-lg text-muted">
             {buying
               ? `${google ? "Continue with Google, or create an account with your email." : "New here? Create a free account in seconds."} Payment opens right after, and your course unlocks the moment you pay.`
