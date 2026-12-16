@@ -8,9 +8,9 @@ import { StrateJeetSpotlight } from "@/components/sections/stratejeet-spotlight"
 import { Testimonials } from "@/components/sections/testimonials";
 
 export const metadata: Metadata = {
-  title: "StrateJEET JEE Strategy Session & 1:1 Coaching in Vadodara",
+  title: "1:1 Coaching with Asit Sir | IITian's Chinmay Academy, Vadodara",
   description:
-    "StrateJEET: how to attempt the JEE paper, plan the final days and stay calm, from an IIT Kharagpur alumnus, for ₹149. Plus one-on-one JEE, NEET, Board and Olympiad coaching in Vadodara and online.",
+    "One-on-one JEE, NEET, Board and Olympiad coaching with Asit Godbole (B.Tech and M.Tech, IIT Kharagpur) in Vadodara and online. Book a free 15-minute discovery call.",
   alternates: { canonical: "/" },
 };
 

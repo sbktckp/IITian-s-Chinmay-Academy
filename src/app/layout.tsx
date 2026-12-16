@@ -26,7 +26,8 @@ export const metadata: Metadata = {
     template: "%s | IITian's Chinmay Academy",
   },
   description: site.description,
-  openGraph: { type: "website", siteName: site.name, locale: "en_IN", images: ["/media/photos/doubt-solving.webp"] },
+  openGraph: { type: "website", siteName: site.name, locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   verification: { other: { "wc-blog-verification": "ca55ddb3a04893e23db53864d673f042dc289ca2aecdf499" } },
 };
 
