@@ -6,7 +6,7 @@ import { StackCards } from "@/components/motion/immersive";
 import { Tilt } from "@/components/motion/interactive";
 import { FacultyGrid } from "@/components/sections/faculty-grid";
 import { SectionHeading } from "@/components/ui/section";
-import people from "@/content/people.json";
+import { results } from "@/content/results";
 
 /** "99.82 Percentile" -> ["99.82", "percentile"]; "AIR 3023" -> ["3023", "AIR"]. */
 export function splitScore(score: string) {
@@ -23,44 +23,53 @@ const themes = [
   { card: "bg-sun-400 text-ink", num: "text-brand-800", tag: "text-flame-700", quote: "text-ink/70", ring: "ring-ink/15" },
 ];
 
-/** Star students: full-width result cards that pile up as you scroll (on large screens). */
+/** The single best result in each category, drawn from the poster list. Add an ICSE Class 12 result here once there is one. */
+const picks: { tag: string; pre?: string; value: string; post: string; poster: string }[] = [
+  { tag: "JEE Advanced", pre: "AIR", value: "3023", post: "", poster: "soham-jee-advanced" },
+  { tag: "NEET 2026", value: "99.4", post: "%ile in Physics", poster: "veera-neet-2026" },
+  { tag: "Olympiad · IMO", pre: "Intl. rank", value: "6", post: "", poster: "rishit-imo-rank6" },
+  { tag: "Olympiad · NSO", pre: "Rank", value: "1", post: "", poster: "shaurya-nso" },
+  { tag: "CBSE Class 12", value: "97", post: "% in PCB", poster: "shailaja-cbse12" },
+  { tag: "CBSE Class 10", value: "100", post: "% in Science & Maths", poster: "cbse10-term2" },
+  { tag: "ICSE Class 10", value: "95", post: "% in Science & Maths", poster: "aarush-icse10" },
+];
+const bestOf = picks.map((b) => ({ ...b, result: results.find((r) => r.src.endsWith(`/${b.poster}.webp`))! }));
+
+/** Best result per category: full-width cards that pile up as you scroll (on large screens). */
 export function StarStudents() {
   return (
     <section className="section !pb-16">
       <div className="container-x">
-        <SectionHeading align="left" eyebrow="Our Star Students" title="Results with names and faces." />
+        <SectionHeading align="left" eyebrow="Our Star Students" title="The best result in every category." />
         <StackCards className="mt-16">
-          {people.stars.map((s, i) => {
-            const [number, unit] = splitScore(s.percent);
-            const rank = unit === "AIR";
+          {bestOf.map((b, i) => {
             const t = themes[i % themes.length];
+            const r = b.result;
             return (
               <article
-                key={s.name}
+                key={b.tag}
                 className={`grid min-h-[62svh] grid-cols-[minmax(0,1fr)] items-center gap-10 overflow-hidden rounded-[2.5rem] p-7 shadow-[0_-20px_60px_-30px_rgb(18_20_46/0.45)] sm:p-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16 ${t.card}`}
               >
                 <div>
                   <p className={`text-xs font-bold tracking-[0.24em] uppercase ${t.tag}`}>
-                    {String(i + 1).padStart(2, "0")} / {String(people.stars.length).padStart(2, "0")} · {s.standard}
+                    {String(i + 1).padStart(2, "0")} / {String(bestOf.length).padStart(2, "0")} · {b.tag}
                   </p>
                   <p className="mt-6 flex flex-wrap items-baseline gap-x-3 font-display">
-                    {rank && <span className="text-4xl font-semibold">AIR</span>}
+                    {b.pre && <span className="text-4xl font-semibold">{b.pre}</span>}
                     <span className="relative">
-                      <Counter value={number} className={`text-[4.75rem] leading-none font-semibold tracking-[-0.06em] sm:text-[10rem] lg:text-[12rem] ${t.num}`} />
+                      <Counter value={b.value} className={`text-[4.75rem] leading-none font-semibold tracking-[-0.06em] sm:text-[10rem] lg:text-[12rem] ${t.num}`} />
                       {i === 0 && <Scribble shape="circle" className="absolute -inset-x-6 -inset-y-4 h-[calc(100%+2rem)] w-[calc(100%+3rem)] text-flame-500" delay={0.8} />}
                     </span>
-                    {!rank && <span className="text-3xl font-semibold sm:text-4xl">{unit.toLowerCase()}</span>}
+                    {b.post && <span className="text-3xl font-semibold sm:text-4xl">{b.post}</span>}
                   </p>
+                  <h3 className="mt-8 text-3xl font-semibold">{r.name}</h3>
+                  <p className={`mt-2 text-lg ${t.quote}`}>{r.detail}</p>
                 </div>
-                <div>
-                  <blockquote className={`font-display text-xl leading-9 font-medium tracking-tight sm:text-2xl sm:leading-10 ${t.quote}`}>“{s.text}”</blockquote>
-                  <div className="mt-8 flex items-center gap-4">
-                    <Tilt>
-                      <Image src={s.avatar} alt={s.name} width={88} height={88} className={`size-[88px] rounded-full object-cover ring-4 ${t.ring}`} />
-                    </Tilt>
-                    <h3 className="text-3xl font-semibold">{s.name}</h3>
+                <Tilt>
+                  <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl bg-white p-2 shadow-lift">
+                    <Image src={r.src} alt={r.alt} fill sizes="(min-width:1024px) 380px, 90vw" quality={85} className="object-contain" />
                   </div>
-                </div>
+                </Tilt>
               </article>
             );
           })}
