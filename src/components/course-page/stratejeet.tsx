@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ReelPlayer } from "@/components/course-page/reel-player";
 import { Scribble } from "@/components/motion/extras";
 import { Aurora, MouseDepth, OpenOnScroll } from "@/components/motion/immersive";
 import { Reveal } from "@/components/motion/reveal";
@@ -256,6 +257,24 @@ export function StrateJeetPage(props: Props) {
           ))}
         </div>
       </div>
+
+      {/* 2b. Preview reel */}
+      <section className="section bg-navy-950 text-white">
+        <div className="container-x grid items-center gap-12 lg:grid-cols-[1fr_auto] lg:gap-24">
+          <Reveal>
+            <p className="eyebrow !text-sun-400">Watch this first</p>
+            <h2 className="mt-6 text-4xl leading-[1.02] font-semibold sm:text-6xl">
+              Behind your hard work: <span className="text-sun-400">planning, strategy, structure.</span>
+            </h2>
+            <p className="mt-6 max-w-lg text-lg leading-8 text-white/75">
+              A 37-second look at what StrateJEET is about, from Asit Godbole himself. The full session goes much deeper.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <ReelPlayer />
+          </Reveal>
+        </div>
+      </section>
 
       {/* 3. The idea */}
       <section className="section bg-ivory">

@@ -1,8 +1,8 @@
 import { ArrowRight, Brain, CalendarClock, Infinity as InfinityIcon, MonitorSmartphone, PenLine, PlayCircle, ShieldCheck } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { Scribble } from "@/components/motion/extras";
-import { Magnetic, Tilt } from "@/components/motion/interactive";
+import { ReelPlayer } from "@/components/course-page/reel-player";
+import { Magnetic } from "@/components/motion/interactive";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
 import { stratejeet } from "@/content/site";
@@ -82,27 +82,16 @@ export function StrateJeetSpotlight() {
         </div>
 
         <Reveal y={40}>
-          <Tilt>
-          <Link href={stratejeet.href} data-cursor="Watch" className="group relative block" aria-label={`StrateJEET, ${stratejeet.price}`}>
-            <div className="overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] ring-1 ring-white/15 transition duration-700 ease-out-expo group-hover:-translate-y-1.5 group-hover:-rotate-1">
-              <Image
-                src="/media/courses/stratejeet-card.webp"
-                alt="StrateJEET: what to do in the exam and in the last few days before it, by Asit Godbole"
-                width={1440}
-                height={1080}
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="h-auto w-full"
-              />
-            </div>
-            <span className="absolute -top-5 -right-3 grid size-28 rotate-12 place-items-center rounded-full bg-sun-400 text-center font-display text-ink shadow-lift transition duration-500 group-hover:rotate-0 sm:-right-6 sm:size-32">
+          <div className="relative mx-auto w-full max-w-[19rem]">
+            <ReelPlayer />
+            <span className="pointer-events-none absolute -top-5 -right-3 grid size-28 rotate-12 place-items-center rounded-full bg-sun-400 text-center font-display text-ink shadow-lift sm:-right-8 sm:size-32">
               <span>
                 <span className="block text-[11px] font-bold tracking-[0.18em] uppercase">Only</span>
                 <span className="block text-3xl leading-none font-bold sm:text-4xl">{stratejeet.price}</span>
                 <span className="block text-[11px] font-semibold">one time</span>
               </span>
             </span>
-          </Link>
-          </Tilt>
+          </div>
         </Reveal>
       </div>
     </section>
